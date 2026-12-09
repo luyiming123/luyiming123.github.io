@@ -1,5 +1,5 @@
 ---
-title: "数学公式渲染测试"
+title: "Advanced Algebra(I) Exercise 4.2.md"
 date: 2026-12-09
 draft: false
 summary: "高等代数 习题 4.2"
