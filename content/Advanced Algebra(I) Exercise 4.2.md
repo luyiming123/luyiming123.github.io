@@ -1,6 +1,6 @@
 ---
 title: "Advanced Algebra(I) Exercise 4.2"
-date: 2026-12-09
+date: 2026-12-08
 draft: false
 summary: "高等代数 习题 4.2"
 tags: ["Exercises"]
