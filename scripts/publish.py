@@ -14,6 +14,8 @@ from pathlib import Path
 REPO_DIR = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_DIR / "content" / "posts"
 PAPERS_DIR = REPO_DIR / "static" / "papers"
+IMAGES_POSTS_DIR = REPO_DIR / "static" / "images" / "posts"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
 LIVE_URL = "https://luyiming123.github.io/"
 
 
@@ -75,6 +77,67 @@ def ensure_front_matter(md_path: Path) -> bool:
     if has_front_matter(raw):
         return False
 
+
+def sync_local_images_and_check_links(md_path: Path) -> int:
+    """Copy local relative images to static/images/posts/<slug>/ and warn on broken local links."""
+    raw = md_path.read_text(encoding="utf-8-sig")
+    slug = re.sub(r"[^a-z0-9]+", "-", md_path.stem.lower()).strip("-") or "post"
+    changed = 0
+
+    def is_external_or_root(target: str) -> bool:
+        low = target.lower()
+        return (
+            not target
+            or low.startswith("http://")
+            or low.startswith("https://")
+            or low.startswith("/")
+            or low.startswith("#")
+            or low.startswith("data:")
+            or low.startswith("mailto:")
+        )
+
+    def resolve_local_path(raw_target: str) -> Path:
+        cleaned = raw_target.strip().strip("<>").split()[0]
+        p = Path(cleaned)
+        if p.is_absolute():
+            return p
+        rel_post = (md_path.parent / p).resolve()
+        if rel_post.exists():
+            return rel_post
+        return (REPO_DIR / p).resolve()
+
+    def replace_img(match: re.Match[str]) -> str:
+        nonlocal changed
+        prefix, target, suffix = match.group(1), match.group(2).strip(), match.group(3)
+        if is_external_or_root(target):
+            return match.group(0)
+        src = resolve_local_path(target)
+        if src.is_file() and src.suffix.lower() in IMAGE_EXTS:
+            dest_dir = IMAGES_POSTS_DIR / slug
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest = dest_dir / src.name
+            if src != dest:
+                shutil.copy2(src, dest)
+            changed += 1
+            return f"{prefix}/images/posts/{slug}/{src.name}{suffix}"
+        print(f"[WARN] {md_path.name}: local image not found -> {target}")
+        return match.group(0)
+
+    updated = re.sub(r"(!\[[^\]]*\]\()([^)\s]+(?:\s+[^)]*)?)(\))", replace_img, raw)
+    updated = re.sub(r'(<img\b[^>]*\bsrc=["\'])([^"\']+)(["\'])', replace_img, updated, flags=re.IGNORECASE)
+
+    # Warn about non-image relative file links (e.g. ../../paper.pdf)
+    for m in re.finditer(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", updated):
+        link_target = m.group(1).strip().strip("<>").split()[0]
+        if is_external_or_root(link_target):
+            continue
+        if re.search(r"\.(pdf|docx?|pptx?|xlsx?|zip)$", link_target, re.IGNORECASE) or ":\\" in link_target:
+            print(f"[WARN] {md_path.name}: local file link may break online -> {link_target}")
+
+    if updated != raw:
+        md_path.write_text(updated, encoding="utf-8")
+    return changed
+
     title = extract_title(raw, md_path.stem)
     mtime = datetime.datetime.fromtimestamp(md_path.stat().st_mtime)
     date_str = mtime.strftime("%Y-%m-%d")
@@ -117,6 +180,67 @@ def wire_paper_pdf(md_path: Path, pdf_name: str) -> bool:
         return True
 
     return False
+
+
+def sync_local_images_and_check_links(md_path: Path) -> int:
+    """Copy local relative images to static/images/posts/<slug>/ and warn on broken local links."""
+    raw = md_path.read_text(encoding="utf-8-sig")
+    slug = re.sub(r"[^a-z0-9]+", "-", md_path.stem.lower()).strip("-") or "post"
+    changed = 0
+
+    def is_external_or_root(target: str) -> bool:
+        low = target.lower()
+        return (
+            not target
+            or low.startswith("http://")
+            or low.startswith("https://")
+            or low.startswith("/")
+            or low.startswith("#")
+            or low.startswith("data:")
+            or low.startswith("mailto:")
+        )
+
+    def resolve_local_path(raw_target: str) -> Path:
+        cleaned = raw_target.strip().strip("<>").split()[0]
+        p = Path(cleaned)
+        if p.is_absolute():
+            return p
+        rel_post = (md_path.parent / p).resolve()
+        if rel_post.exists():
+            return rel_post
+        return (REPO_DIR / p).resolve()
+
+    def replace_img(match: re.Match[str]) -> str:
+        nonlocal changed
+        prefix, target, suffix = match.group(1), match.group(2).strip(), match.group(3)
+        if is_external_or_root(target):
+            return match.group(0)
+        src = resolve_local_path(target)
+        if src.is_file() and src.suffix.lower() in IMAGE_EXTS:
+            dest_dir = IMAGES_POSTS_DIR / slug
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest = dest_dir / src.name
+            if src != dest:
+                shutil.copy2(src, dest)
+            changed += 1
+            return f"{prefix}/images/posts/{slug}/{src.name}{suffix}"
+        print(f"[WARN] {md_path.name}: local image not found -> {target}")
+        return match.group(0)
+
+    updated = re.sub(r"(!\[[^\]]*\]\()([^)\s]+(?:\s+[^)]*)?)(\))", replace_img, raw)
+    updated = re.sub(r'(<img\b[^>]*\bsrc=["\'])([^"\']+)(["\'])', replace_img, updated, flags=re.IGNORECASE)
+
+    # Warn about non-image relative file links (e.g. ../../paper.pdf)
+    for m in re.finditer(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", updated):
+        link_target = m.group(1).strip().strip("<>").split()[0]
+        if is_external_or_root(link_target):
+            continue
+        if re.search(r"\.(pdf|docx?|pptx?|xlsx?|zip)$", link_target, re.IGNORECASE) or ":\\" in link_target:
+            print(f"[WARN] {md_path.name}: local file link may break online -> {link_target}")
+
+    if updated != raw:
+        md_path.write_text(updated, encoding="utf-8")
+    return changed
 
 
 def import_dropped_files(paths: list[str]) -> tuple[list[Path], list[Path]]:
@@ -180,13 +304,16 @@ def main() -> int:
     if args:
         import_dropped_files(args)
 
-    # Auto-add front matter for any plain Markdown post lacking --- or +++
+    # Auto-add front matter for plain Markdown & sync local images
     if POSTS_DIR.exists():
         for md_file in sorted(POSTS_DIR.glob("*.md")):
             if md_file.name == "_index.md":
                 continue
             if ensure_front_matter(md_file):
                 print(f"[META] Added front matter to content/posts/{md_file.name}")
+            copied_imgs = sync_local_images_and_check_links(md_file)
+            if copied_imgs:
+                print(f"[IMG] Synced {copied_imgs} local image(s) for {md_file.name}")
 
     # 1. Verify Hugo build before touching Git
     print("[1/4] Verifying Hugo build...")

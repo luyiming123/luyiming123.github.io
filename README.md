@@ -100,7 +100,14 @@ $$ \mathrm{P} \neq \mathrm{NP} $$
 
 ```powershell
 .\scripts\new-post.ps1 "我的新文章"
+.\new-paper.cmd 1706.03762   # 根据 arXiv 编号自动拉取元信息、下载 PDF 并生成论文笔记骨架
 ```
+
+**论文精读联动写法**：
+- `[p.4](#p4)`：点击展开双栏并跳到第 4 页；
+- `[p.4](#p4 "3.2.1 Scaled Dot-Product Attention")`：跳页并黄色高亮原文关键词；
+- 分享链接支持 `?split=1&p=4` 直接打开双栏定位到指定页；
+- 写笔记时贴入本地相对路径截图，`publish.cmd` 推送时会自动搬运到 `static/images/posts/`。
 
 **常用 front matter 开关**
 

@@ -24,6 +24,12 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
   const localBtn = document.getElementById('pdf-local-btn');
   const localInput = document.getElementById('pdf-local-input');
   const closeBtn = document.getElementById('paper-close-btn');
+  const miniExitBtn = document.getElementById('paper-mini-exit');
+  const bibtexBtn = document.getElementById('paper-bibtex-btn');
+  const searchInput = document.getElementById('pdf-search-input');
+  const searchPrevBtn = document.getElementById('pdf-search-prev');
+  const searchNextBtn = document.getElementById('pdf-search-next');
+  const searchStatusEl = document.getElementById('pdf-search-status');
 
   const pdfUrl = workspace.dataset.pdfUrl || '';
   const pdfjsBase = workspace.dataset.pdfjsBase || '/pdfjs/';
@@ -38,6 +44,12 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
   let currentPage = 1;
   let activeHitQuery = '';
   let activeHitPage = 0;
+
+  /** @type {Map<number, string>} */
+  const pageTextCache = new Map();
+  let searchQuery = '';
+  let searchMatches = []; // array of page numbers
+  let searchMatchIdx = -1;
 
   /** @type {Map<number, { sheet: HTMLElement, renderedScale: number, rendering: boolean }>} */
   const pageStates = new Map();
@@ -89,6 +101,9 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
       if (query) {
         link.dataset.paperQuery = query;
       }
+      link.dataset.tooltip = query
+        ? `p.${pageNum} · "${query}"`
+        : `Jump to page ${pageNum}`;
       link.removeAttribute('title');
       link.setAttribute(
         'aria-label',
@@ -219,6 +234,47 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
 
   if (closeBtn) {
     closeBtn.addEventListener('click', () => setSplitOpen(false));
+  }
+  if (miniExitBtn) {
+    miniExitBtn.addEventListener('click', () => setSplitOpen(false));
+  }
+
+  /* ------------------------------------------------------------------------
+     3b. BibTeX Copy Button
+     ------------------------------------------------------------------------ */
+  if (bibtexBtn) {
+    bibtexBtn.addEventListener('click', async () => {
+      const bib = bibtexBtn.dataset.bibtex || '';
+      if (!bib) return;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(bib);
+          copied = true;
+        }
+      } catch (_err) {}
+
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = bib;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch (_e) {}
+        ta.remove();
+      }
+
+      if (copied) {
+        const prev = bibtexBtn.textContent;
+        bibtexBtn.textContent = '[Copied BibTeX ✓]';
+        setTimeout(() => {
+          bibtexBtn.textContent = prev || '[BibTeX]';
+        }, 1800);
+      }
+    });
   }
 
   if (splitter) {
@@ -489,6 +545,10 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
       pdfDoc = await loadingTask.promise;
       if (pageCountEl) pageCountEl.textContent = String(pdfDoc.numPages);
       if (pageInput) pageInput.max = String(pdfDoc.numPages);
+      pageTextCache.clear();
+      searchMatches = [];
+      searchMatchIdx = -1;
+      if (searchStatusEl) searchStatusEl.textContent = '';
       currentPage = 1;
       await buildPagePlaceholders();
       await renderPage(1);
@@ -594,5 +654,112 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
     });
   }
 
+  /* ------------------------------------------------------------------------
+     6. Cross-Page PDF Search, Keyboard Shortcuts & URL Deep-Linking
+     ------------------------------------------------------------------------ */
+  async function getNormalizedPageText(pageNum) {
+    if (pageTextCache.has(pageNum)) return pageTextCache.get(pageNum);
+    if (!pdfDoc) return '';
+    const page = await pdfDoc.getPage(pageNum);
+    const tc = await page.getTextContent();
+    const text = tc.items
+      .map((item) => item.str || '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+    pageTextCache.set(pageNum, text);
+    return text;
+  }
+
+  async function runPdfSearch(direction = 1) {
+    if (!pdfDoc || !searchInput) return;
+    const q = searchInput.value.trim();
+    if (!q) {
+      searchQuery = '';
+      searchMatches = [];
+      searchMatchIdx = -1;
+      if (searchStatusEl) searchStatusEl.textContent = '';
+      clearAllHighlights();
+      return;
+    }
+
+    const lowerQ = q.toLowerCase();
+    if (lowerQ !== searchQuery) {
+      searchQuery = lowerQ;
+      searchMatches = [];
+      searchMatchIdx = -1;
+      if (searchStatusEl) searchStatusEl.textContent = '...';
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const text = await getNormalizedPageText(p);
+        if (text.includes(lowerQ)) {
+          searchMatches.push(p);
+        }
+      }
+    }
+
+    if (!searchMatches.length) {
+      if (searchStatusEl) searchStatusEl.textContent = '0 hits';
+      clearAllHighlights();
+      return;
+    }
+
+    if (searchMatchIdx === -1) {
+      searchMatchIdx = direction >= 0 ? 0 : searchMatches.length - 1;
+    } else {
+      searchMatchIdx =
+        (searchMatchIdx + direction + searchMatches.length) %
+        searchMatches.length;
+    }
+
+    if (searchStatusEl) {
+      searchStatusEl.textContent = `${searchMatchIdx + 1}/${searchMatches.length}`;
+    }
+    await goToPage(searchMatches[searchMatchIdx], q);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runPdfSearch(e.shiftKey ? -1 : 1);
+      }
+    });
+  }
+  if (searchNextBtn) {
+    searchNextBtn.addEventListener('click', () => runPdfSearch(1));
+  }
+  if (searchPrevBtn) {
+    searchPrevBtn.addEventListener('click', () => runPdfSearch(-1));
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      if (e.key === 'Escape') {
+        document.activeElement.blur();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      setSplitOpen(false);
+    } else if (e.key === 'ArrowLeft' || e.key === '[') {
+      e.preventDefault();
+      goToPage(currentPage - 1);
+    } else if (e.key === 'ArrowRight' || e.key === ']') {
+      e.preventDefault();
+      goToPage(currentPage + 1);
+    }
+  });
+
   initNoteCitations();
+
+  // URL Deep-Linking: ?split=1&p=4&q=...
+  const params = new URLSearchParams(window.location.search);
+  const splitParam = params.get('split');
+  const pageParam = parseInt(params.get('p') || '', 10);
+  const queryParam = params.get('q') || '';
+  if (splitParam === '1' || (Number.isFinite(pageParam) && pageParam >= 1)) {
+    openAndJump(Number.isFinite(pageParam) && pageParam >= 1 ? pageParam : 1, queryParam);
+  }
 }

@@ -11,6 +11,11 @@
   data-pdfjs-base="{{ "pdfjs/" | relURL }}"
 >
   <div class="paper-note-pane" id="paper-note-pane">
+    <div class="paper-split-mini-bar">
+      <a class="paper-mini-home" href="{{ "" | relURL }}">&#8592; Blog</a>
+      <span class="paper-mini-title">{{ .Title }}</span>
+      <button type="button" class="paper-mini-exit" id="paper-mini-exit">Exit Split (Esc)</button>
+    </div>
 {{- end }}
 
 <article class="post-single">
@@ -113,6 +118,13 @@
         <button type="button" id="pdf-zoom-fit" title="Fit width">Fit</button>
       </div>
 
+      <div class="paper-toolbar-group paper-search-group">
+        <input id="pdf-search-input" type="search" placeholder="Search PDF..." aria-label="Search inside PDF" />
+        <button type="button" id="pdf-search-prev" title="Previous match">&#9650;</button>
+        <button type="button" id="pdf-search-next" title="Next match">&#9660;</button>
+        <span id="pdf-search-status" class="paper-search-status"></span>
+      </div>
+
       <div class="paper-toolbar-group">
         {{- with .Params.paper.pdf }}
         <a class="paper-toolbar-link" id="pdf-raw-link" href="{{ . | relURL }}" target="_blank" rel="noopener">PDF &#8599;</a>
@@ -131,6 +143,10 @@
   </aside>
 </div>
 <script type="module" src="{{ "js/paper-reader.js" | relURL }}"></script>
+{{- end }}
+
+{{- if (.Param "ShowToc") }}
+<script defer src="{{ "js/sticky-toc.js" | relURL }}"></script>
 {{- end }}
 
 {{- end }}{{/* end main */}}

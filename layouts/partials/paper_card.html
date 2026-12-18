@@ -1,4 +1,32 @@
 {{- with .Params.paper -}}
+  {{- $venue := .venue | default "" -}}
+  {{- $year := printf "%v" (.year | default "") -}}
+  {{- $title := .title | default $.Title -}}
+  {{- $authors := .authors | default "" -}}
+  {{- $isConf := findRE `(?i)(neurips|nips|icml|iclr|cvpr|iccv|eccv|acl|emnlp|naacl|aaai|ijcai|stoc|focs|soda|sigcomm|osdi|sosp|kdd|www|chi|proceedings)` $venue -}}
+  {{- $entryType := cond (ne $isConf "") "inproceedings" (cond (or (ne $venue "") (ne (.doi | default "") "")) "article" "misc") -}}
+  {{- $firstAuthor := index (split $authors ",") 0 | default "author" | trim " " -}}
+  {{- $surname := index (last 1 (split $firstAuthor " ")) 0 | default "ref" | lower | replaceRE `[^a-z0-9]` "" -}}
+  {{- $firstWord := index (split $title " ") 0 | default "paper" | lower | replaceRE `[^a-z0-9]` "" -}}
+  {{- $citeKey := printf "%s%s%s" $surname $year $firstWord -}}
+  {{- $bibLines := slice (printf "@%s{%s," $entryType $citeKey) (printf "  title={%s}," $title) -}}
+  {{- if $authors }}{{ $bibLines = $bibLines | append (printf "  author={%s}," $authors) }}{{ end -}}
+  {{- if $venue }}
+    {{- if eq $entryType "inproceedings" }}
+      {{- $bibLines = $bibLines | append (printf "  booktitle={%s}," $venue) -}}
+    {{- else }}
+      {{- $bibLines = $bibLines | append (printf "  journal={%s}," $venue) -}}
+    {{- end }}
+  {{- end -}}
+  {{- if $year }}{{ $bibLines = $bibLines | append (printf "  year={%s}," $year) }}{{ end -}}
+  {{- with .doi }}{{ $bibLines = $bibLines | append (printf "  doi={%s}," .) }}{{ end -}}
+  {{- with .arxiv }}
+    {{- $arxivId := replaceRE `^https?://arxiv\.org/(abs|pdf)/` "" . | replaceRE `\.pdf$` "" -}}
+    {{- $bibLines = $bibLines | append (printf "  eprint={%s}," $arxivId) (printf "  archivePrefix={arXiv},") -}}
+  {{- end -}}
+  {{- $bibLines = $bibLines | append "}" -}}
+  {{- $bibtex := delimit $bibLines "\n" -}}
+
 <section class="paper-card" aria-label="Paper metadata">
   <div class="paper-card-label">Paper Reference</div>
   {{- if .title }}
@@ -26,6 +54,14 @@
     {{- with .pdf }}
     <a class="paper-link" href="{{ . | relURL }}" target="_blank" rel="noopener">[PDF &#8599;]</a>
     {{- end }}
+    <button
+      type="button"
+      class="paper-bibtex-btn"
+      id="paper-bibtex-btn"
+      data-bibtex="{{ $bibtex }}"
+    >
+      [BibTeX]
+    </button>
     <button
       type="button"
       class="paper-split-btn"

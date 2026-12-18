@@ -300,6 +300,32 @@ body.list,
   text-decoration: underline;
 }
 
+.toc .inner a.toc-active {
+  color: var(--acad-heading);
+  font-weight: 700;
+  border-left: 2px solid var(--acad-heading);
+  padding-left: 6px;
+}
+
+/* Wide desktop single-column sticky side TOC */
+@media (min-width: 1320px) {
+  body:not(.paper-split-open) .post-single .toc {
+    position: fixed;
+    top: 82px;
+    left: calc(50% + 415px);
+    width: 225px;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    font-size: 0.84rem;
+    line-height: 1.48;
+    z-index: 10;
+  }
+
+  body:not(.paper-split-open) .post-single .toc ul {
+    padding-left: 14px;
+  }
+}
+
 /* Rectangular academic tags & archives */
 .post-tags a,
 .terms-tags a {

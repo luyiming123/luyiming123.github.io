@@ -75,7 +75,17 @@ pluralizeListTitles = false
   ShowPostNavLinks = true        # 文章底部「上一篇 / 下一篇」
   ShowToc = true                 # 文章右侧目录（文章内可单独关闭）
   TocOpen = false
-  comments = false               # 暂未接入评论系统，接入后可改 true
+  comments = false               # 暂未接入评论系统，填好下方 giscus repoId/categoryId 后改为 true
+
+  # Giscus 评论配置（前往 https://giscus.app/ 获取 repoId 与 categoryId）
+  [params.giscus]
+    repo = "luyiming123/luyiming123.github.io"
+    repoId = ""
+    category = "Announcements"
+    categoryId = ""
+    mapping = "pathname"
+    theme = "light"
+    lang = "en"
 
   # 首页顶部标题（想加回一段介绍就补 Content = """..."""）
   [params.homeInfoParams]

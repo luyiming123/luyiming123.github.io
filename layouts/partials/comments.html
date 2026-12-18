@@ -1,0 +1,21 @@
+{{- $giscus := site.Params.giscus -}}
+{{- if and $giscus $giscus.repoId $giscus.categoryId -}}
+<div class="giscus-wrapper">
+  <script
+    src="https://giscus.app/client.js"
+    data-repo="{{ $giscus.repo | default "luyiming123/luyiming123.github.io" }}"
+    data-repo-id="{{ $giscus.repoId }}"
+    data-category="{{ $giscus.category | default "Announcements" }}"
+    data-category-id="{{ $giscus.categoryId }}"
+    data-mapping="{{ $giscus.mapping | default "pathname" }}"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="{{ $giscus.theme | default "light" }}"
+    data-lang="{{ $giscus.lang | default "en" }}"
+    crossorigin="anonymous"
+    async
+  ></script>
+</div>
+{{- end -}}
