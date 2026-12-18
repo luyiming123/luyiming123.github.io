@@ -312,17 +312,41 @@ body.list,
   body:not(.paper-split-open) .post-single .toc {
     position: fixed;
     top: 82px;
-    left: calc(50% + 415px);
-    width: 225px;
+    left: calc(50% + 402px);
+    width: min(300px, calc(50vw - 418px));
+    min-width: 240px;
     max-height: calc(100vh - 108px);
     overflow-y: auto;
-    font-size: 0.84rem;
-    line-height: 1.48;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    line-height: 1.5;
     z-index: 10;
   }
 
+  body:not(.paper-split-open) .post-single .toc .inner {
+    margin: 8px 0 0;
+    padding: 0;
+  }
+
   body:not(.paper-split-open) .post-single .toc ul {
-    padding-left: 14px;
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+  }
+
+  body:not(.paper-split-open) .post-single .toc ul ul {
+    padding-left: 12px;
+    margin-top: 2px;
+  }
+
+  body:not(.paper-split-open) .post-single .toc li {
+    margin: 5px 0;
+  }
+
+  body:not(.paper-split-open) .post-single .toc a {
+    display: block;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 }
 
