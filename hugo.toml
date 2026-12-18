@@ -5,10 +5,10 @@
 # ============================================================
 
 baseURL = "https://luyiming123.github.io/"
-title = "Yiming Lu的博客"
+title = "Yiming Lu's Blog"
 theme = "PaperMod"
 
-defaultContentLanguage = "zh"
+defaultContentLanguage = "en"
 hasCJKLanguage = true          # 让「字数 / 阅读时间」按中文字符统计
 enableEmoji = true             # 支持 :smile: 这类 emoji 简写
 enableRobotsTXT = true
@@ -29,39 +29,39 @@ pluralizeListTitles = false
 # ---------------- 导航菜单 ----------------
 # 想改菜单名字/顺序，改这里；weight 越小越靠左
 [[menu.main]]
-  name = "主页"
+  name = "Homepage"
   url = "https://luyiming123.github.io/homepage/"
   weight = 5
 
 [[menu.main]]
-  name = "文章"
+  name = "Posts"
   url = "/posts/"
   weight = 10
 
 [[menu.main]]
-  name = "归档"
+  name = "Archives"
   url = "/archives/"
   weight = 20
 
 [[menu.main]]
-  name = "标签"
+  name = "Tags"
   url = "/tags/"
   weight = 30
 
 [[menu.main]]
-  name = "搜索"
+  name = "Search"
   url = "/search/"
   weight = 40
 
 [[menu.main]]
-  name = "关于"
+  name = "About"
   url = "/about/"
   weight = 50
 
 # ---------------- 站点级参数 ----------------
 [params]
   env = "production"
-  description = "计算机科学的理论，与我在大学里的日常。"
+  description = "Notes, essays, and technical writing by Yiming Lu."
   author = "Yiming Lu"
 
   defaultTheme = "light"         # 保持纯白学术纸面风格
@@ -79,7 +79,7 @@ pluralizeListTitles = false
 
   # 首页顶部标题（想加回一段介绍就补 Content = """..."""）
   [params.homeInfoParams]
-    Title = "Yiming Lu 的博客"
+    Title = "Yiming Lu's Blog"
 
   # 社交链接图标（键名见 PaperMod 文档，如 github/twitter/email/zhihu…）
   [[params.socialIcons]]
@@ -93,7 +93,7 @@ pluralizeListTitles = false
   # 页脚（hideCopyright = true 可隐藏版权行）
   [params.footer]
     hideCopyright = false
-    text = "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh) · 由 GitHub Actions 自动构建"
+    text = "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · Built with Hugo & GitHub Actions"
 
   # 站点图标（文件放在 static/ 下；找不到的文件只会产生无害的 404）
   [params.assets]

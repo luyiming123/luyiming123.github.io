@@ -1,8 +1,8 @@
 ---
-title: "归档"
+title: "Archives"
 layout: "archives"
 url: "/archives/"
-summary: "全部文章，按时间倒序排列"
+summary: "All posts in reverse chronological order."
 ShowToc: false
 hidemeta: true
 ShowBreadCrumbs: false

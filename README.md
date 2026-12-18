@@ -150,16 +150,17 @@ $$ A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad
 它保留标题的渲染结果，公式隐藏的 MathML 副本由 `assets/css/extended/toc-math.css` 隐藏。
 换主题版本时记得对比主题的 `_partials/toc.html`，差异只有两行（已加注释标注）。
 
-## 四、发布上线
+## 四、发布上线（本地一键推流 / GitHub 网页端）
 
-```bash
-cd blog
-git add -A
-git commit -m "post: 新文章"
-git push
-```
+支持两种写作发布方式，可以随时混用：
 
-推送后 GitHub Actions 自动构建发布，约 1 分钟可访问。
+1. **本地写作 + 一键推流（推荐）**：
+   - 把写好的 `.md` 放到 `content/posts/`，直接双击根目录的 **`publish.cmd`**（或把任意 `.md` 文件直接**拖拽**到 `publish.cmd` 图标上）。
+   - 脚本会自动完成：为纯 Markdown 补全 `title / date` 头部 → 本地 `hugo --gc --minify` 校验公式无误 → 同步 GitHub 远端最新提交 → `git commit` & `git push origin main`。
+2. **GitHub 网页端直接上传/编辑**：
+   - 也可以直接在 GitHub 仓库的 `content/posts/` 目录下上传或修改 `.md` 文件，提交后同样自动触发部署；下次本地运行 `publish.cmd` 时会自动先同步远端再推送。
+
+推送后 GitHub Actions 自动构建发布，约 1 分钟可访问 <https://luyiming123.github.io/>。
 
 ## 五、首次部署前必须做的三件事
 
