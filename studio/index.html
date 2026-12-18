@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper Studio — Local Workbench</title>
+    <link rel="stylesheet" href="/katex/katex.min.css" />
+    <link rel="stylesheet" href="/studio.css" />
+    <script src="/vendor/marked.umd.js"></script>
+    <script src="/vendor/katex.min.js"></script>
+    <script src="/vendor/auto-render.min.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-group">
+        <span class="brand">Paper Studio</span>
+        <select id="post-select" aria-label="Select post"></select>
+        <button type="button" id="btn-new-arxiv">+ arXiv Paper</button>
+        <button type="button" id="btn-new-note">+ New Note</button>
+      </div>
+
+      <div class="topbar-group">
+        <div class="mode-tabs" role="tablist" aria-label="Editor mode">
+          <button
+            type="button"
+            id="tab-write"
+            class="mode-tab is-active"
+            role="tab"
+            aria-selected="true"
+          >
+            Write
+          </button>
+          <button
+            type="button"
+            id="tab-preview"
+            class="mode-tab"
+            role="tab"
+            aria-selected="false"
+          >
+            Preview
+          </button>
+        </div>
+        <span id="save-status" class="save-status">Saved</span>
+        <button type="button" id="btn-save">Save (Ctrl+S)</button>
+        <button type="button" id="btn-publish" class="btn-primary">
+          Publish &#8599;
+        </button>
+      </div>
+    </header>
+
+    <div class="studio-workspace" id="studio-workspace">
+      <section class="studio-editor-pane" aria-label="Note Editor">
+        <details id="meta-panel" class="meta-panel">
+          <summary>Paper &amp; Post Metadata</summary>
+          <div class="meta-grid">
+            <label>
+              <span>Post Title</span>
+              <input id="meta-title" type="text" />
+            </label>
+            <label>
+              <span>Date</span>
+              <input id="meta-date" type="date" />
+            </label>
+            <label class="meta-full">
+              <span>Summary</span>
+              <input id="meta-summary" type="text" />
+            </label>
+            <label>
+              <span>Tags (comma-separated)</span>
+              <input id="meta-tags" type="text" />
+            </label>
+            <label class="meta-checkbox">
+              <input id="meta-draft" type="checkbox" />
+              <span>Draft (hide from live blog)</span>
+            </label>
+
+            <div class="meta-divider">Paper Metadata (optional)</div>
+
+            <label class="meta-full">
+              <span>Paper Title</span>
+              <input id="meta-paper-title" type="text" />
+            </label>
+            <label class="meta-full">
+              <span>Authors</span>
+              <input id="meta-paper-authors" type="text" />
+            </label>
+            <label>
+              <span>Venue</span>
+              <input id="meta-paper-venue" type="text" placeholder="e.g. NeurIPS" />
+            </label>
+            <label>
+              <span>Year</span>
+              <input id="meta-paper-year" type="number" placeholder="2026" />
+            </label>
+            <label>
+              <span>arXiv URL</span>
+              <input id="meta-paper-arxiv" type="url" placeholder="https://arxiv.org/abs/..." />
+            </label>
+            <label>
+              <span>DOI</span>
+              <input id="meta-paper-doi" type="text" placeholder="10.1016/..." />
+            </label>
+            <label>
+              <span>Code URL</span>
+              <input id="meta-paper-code" type="url" placeholder="https://github.com/..." />
+            </label>
+            <label>
+              <span>PDF Path</span>
+              <div class="meta-inline">
+                <input id="meta-paper-pdf" type="text" placeholder="/papers/..." />
+                <button type="button" id="btn-meta-upload-pdf">Upload PDF</button>
+              </div>
+            </label>
+          </div>
+        </details>
+
+        <div id="write-panel" class="write-panel">
+          <textarea
+            id="md-editor"
+            spellcheck="false"
+            placeholder="Write Markdown with $KaTeX$ math, [p.4](#p4 &quot;highlight&quot;) links, or paste screenshots with Ctrl+V..."
+          ></textarea>
+        </div>
+
+        <div id="preview-panel" class="preview-panel" hidden>
+          <article id="preview-content" class="post-content"></article>
+        </div>
+      </section>
+
+      <div
+        id="studio-splitter"
+        class="studio-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize editor and PDF panes"
+        tabindex="0"
+      ></div>
+
+      <aside class="studio-pdf-pane" id="studio-pdf-pane" aria-label="PDF Reference">
+        <div class="pdf-toolbar">
+          <div class="toolbar-group">
+            <button type="button" id="pdf-prev-btn">Prev</button>
+            <label class="page-jump">
+              <input id="pdf-page-input" type="number" min="1" value="1" aria-label="Page number" />
+              <span>/ <span id="pdf-page-count">–</span></span>
+            </label>
+            <button type="button" id="pdf-next-btn">Next</button>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" id="pdf-zoom-out">-</button>
+            <span id="pdf-zoom-label" class="zoom-label">Fit</span>
+            <button type="button" id="pdf-zoom-in">+</button>
+            <button type="button" id="pdf-zoom-fit">Fit</button>
+          </div>
+
+          <div class="toolbar-group">
+            <input id="pdf-search-input" type="search" placeholder="Search PDF..." aria-label="Search PDF" />
+            <button type="button" id="pdf-search-prev" title="Previous match">&#9650;</button>
+            <button type="button" id="pdf-search-next" title="Next match">&#9660;</button>
+            <span id="pdf-search-status" class="search-status"></span>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" id="btn-upload-pdf">Upload PDF</button>
+            <input id="pdf-upload-input" type="file" accept="application/pdf" hidden />
+          </div>
+        </div>
+
+        <div class="pdf-pages" id="pdf-pages-container">
+          <div class="pdf-status" id="pdf-status">
+            Select a paper note or drop/upload a PDF here. Select text in the PDF to insert a citation or quote.
+          </div>
+        </div>
+
+        <div id="pdf-selection-popover" class="selection-popover" hidden>
+          <button type="button" id="btn-insert-cite">[+ Cite]</button>
+          <button type="button" id="btn-insert-quote">[+ Quote]</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modal for + arXiv Paper / + New Note -->
+    <div id="studio-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">New Paper Note</h2>
+        <p id="modal-desc" class="modal-desc"></p>
+        <input id="modal-input" type="text" autocomplete="off" />
+        <label id="modal-check-wrap" class="meta-checkbox" hidden>
+          <input id="modal-is-paper" type="checkbox" checked />
+          <span>Enable Paper Split-View metadata</span>
+        </label>
+        <div id="modal-log" class="modal-log" hidden></div>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel">Cancel</button>
+          <button type="button" id="modal-confirm" class="btn-primary">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast / Publish Output Drawer -->
+    <div id="studio-toast" class="studio-toast" hidden></div>
+
+    <div id="publish-drawer" class="publish-drawer" hidden>
+      <div class="publish-drawer-header">
+        <span id="publish-drawer-title">Publish Log</span>
+        <button type="button" id="publish-drawer-close">Close &#10005;</button>
+      </div>
+      <pre id="publish-drawer-log"></pre>
+    </div>
+
+    <script type="module" src="/studio.js"></script>
+  </body>
+</html>
