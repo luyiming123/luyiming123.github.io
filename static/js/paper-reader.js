@@ -51,9 +51,10 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
   let searchMatches = []; // array of page numbers
   let searchMatchIdx = -1;
 
-  /** @type {Map<number, { sheet: HTMLElement, renderedScale: number, rendering: boolean }>} */
+  /** @type {Map<number, { sheet: HTMLElement, baseWidth: number, baseHeight: number, renderedScale: number, rendering: boolean }>} */
   const pageStates = new Map();
   let pageObserver = null;
+  let zoomRenderTimer = null;
 
   /** @type {Map<number, Array<{ id: string, label: string, heading: string, page: number, query: string }>>} */
   const refsByPage = new Map();
@@ -358,13 +359,15 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
 
     for (let p = 1; p <= pdfDoc.numPages; p++) {
       const page = p === 1 ? firstPage : await pdfDoc.getPage(p);
-      const vp = page.getViewport({ scale: currentScale });
+      const baseVp = page.getViewport({ scale: 1 });
+      const vpWidth = Math.floor(baseVp.width * currentScale);
+      const vpHeight = Math.floor(baseVp.height * currentScale);
 
       const sheet = document.createElement('div');
       sheet.className = 'pdf-page-sheet';
       sheet.dataset.page = String(p);
-      sheet.style.width = `${Math.floor(vp.width)}px`;
-      sheet.style.height = `${Math.floor(vp.height)}px`;
+      sheet.style.width = `${vpWidth}px`;
+      sheet.style.height = `${vpHeight}px`;
 
       const badge = document.createElement('span');
       badge.className = 'pdf-page-badge';
@@ -372,7 +375,13 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
       sheet.appendChild(badge);
 
       pagesContainer.appendChild(sheet);
-      pageStates.set(p, { sheet, renderedScale: 0, rendering: false });
+      pageStates.set(p, {
+        sheet,
+        baseWidth: baseVp.width,
+        baseHeight: baseVp.height,
+        renderedScale: 0,
+        rendering: false,
+      });
     }
 
     pageObserver = new IntersectionObserver(
@@ -524,11 +533,77 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
     }
   }
 
+  async function rerenderVisiblePages() {
+    if (!pdfDoc || !pagesContainer) return;
+    const containerRect = pagesContainer.getBoundingClientRect();
+    const tasks = [];
+
+    pageStates.forEach((st, p) => {
+      if (st.renderedScale === 0 || st.renderedScale === currentScale) return;
+      const rect = st.sheet.getBoundingClientRect();
+      if (
+        rect.bottom >= containerRect.top - 300 &&
+        rect.top <= containerRect.bottom + 300
+      ) {
+        tasks.push(renderPage(p));
+      }
+    });
+
+    await Promise.all(tasks);
+  }
+
+  function applyZoom(nextScale, anchorX, anchorY, isFit = false) {
+    if (!pdfDoc || !pagesContainer || !pageStates.size) return;
+    const clamped = Math.max(0.5, Math.min(3.0, Number(nextScale.toFixed(4))));
+    const oldScale = currentScale || 1;
+
+    zoomMode = isFit ? 'fit' : clamped;
+    if (zoomLabel) {
+      zoomLabel.textContent = isFit ? 'Fit' : `${Math.round(clamped * 100)}%`;
+    }
+
+    if (Math.abs(clamped - oldScale) < 0.001) return;
+
+    const rect = pagesContainer.getBoundingClientRect();
+    const ax = Number.isFinite(anchorX) ? anchorX : rect.left + rect.width / 2;
+    const ay = Number.isFinite(anchorY) ? anchorY : rect.top + rect.height / 2;
+    const relX = ax - rect.left;
+    const relY = ay - rect.top;
+    const contentX = pagesContainer.scrollLeft + relX;
+    const contentY = pagesContainer.scrollTop + relY;
+
+    const ratio = clamped / oldScale;
+    currentScale = clamped;
+
+    pageStates.forEach((st) => {
+      st.sheet.style.width = `${Math.floor(st.baseWidth * clamped)}px`;
+      st.sheet.style.height = `${Math.floor(st.baseHeight * clamped)}px`;
+      const tl = st.sheet.querySelector('.textLayer');
+      if (tl && st.renderedScale > 0) {
+        const tlRatio = clamped / st.renderedScale;
+        tl.style.transform = `scale(${tlRatio})`;
+        tl.style.transformOrigin = '0 0';
+      }
+    });
+
+    pagesContainer.scrollLeft = Math.max(0, contentX * ratio - relX);
+    pagesContainer.scrollTop = Math.max(0, contentY * ratio - relY);
+
+    clearTimeout(zoomRenderTimer);
+    zoomRenderTimer = setTimeout(() => {
+      rerenderVisiblePages();
+    }, 180);
+  }
+
   async function relayoutPages() {
     if (!pdfDoc) return;
-    const savedPage = currentPage;
-    await buildPagePlaceholders();
-    await goToPage(savedPage, activeHitPage === savedPage ? activeHitQuery : '');
+    if (zoomMode === 'fit') {
+      const firstPage = await pdfDoc.getPage(1);
+      const fitScale = await computeFitScale(firstPage);
+      applyZoom(fitScale, undefined, undefined, true);
+    } else {
+      applyZoom(currentScale, undefined, undefined, false);
+    }
   }
 
   async function loadPdf(source) {
@@ -578,22 +653,76 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
     });
   }
   if (zoomInBtn) {
-    zoomInBtn.addEventListener('click', async () => {
-      zoomMode = Math.min(2.25, Number((currentScale + 0.2).toFixed(2)));
-      await relayoutPages();
+    zoomInBtn.addEventListener('click', () => {
+      applyZoom(currentScale + 0.2);
     });
   }
   if (zoomOutBtn) {
-    zoomOutBtn.addEventListener('click', async () => {
-      zoomMode = Math.max(0.6, Number((currentScale - 0.2).toFixed(2)));
-      await relayoutPages();
+    zoomOutBtn.addEventListener('click', () => {
+      applyZoom(currentScale - 0.2);
     });
   }
   if (zoomFitBtn) {
     zoomFitBtn.addEventListener('click', async () => {
-      zoomMode = 'fit';
-      await relayoutPages();
+      if (!pdfDoc) return;
+      const firstPage = await pdfDoc.getPage(1);
+      const fitScale = await computeFitScale(firstPage);
+      applyZoom(fitScale, undefined, undefined, true);
     });
+  }
+
+  // Independent trackpad pinch-to-zoom (Ctrl/Cmd + wheel) & two-finger touch pinch
+  if (readerPane) {
+    readerPane.addEventListener(
+      'wheel',
+      (e) => {
+        if (!isOpen || !pdfDoc) return;
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        const factor = Math.exp(-e.deltaY * 0.008);
+        applyZoom(currentScale * factor, e.clientX, e.clientY, false);
+      },
+      { passive: false }
+    );
+  }
+
+  if (pagesContainer) {
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+
+    pagesContainer.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 2 && pdfDoc) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+          pinchStartScale = currentScale;
+        }
+      },
+      { passive: true }
+    );
+
+    pagesContainer.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0 && pdfDoc) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          applyZoom(
+            pinchStartScale * (dist / pinchStartDist),
+            midX,
+            midY,
+            false
+          );
+        }
+      },
+      { passive: false }
+    );
   }
 
   if (localBtn && localInput) {
