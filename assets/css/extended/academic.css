@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Minimalist Academic Style for Hugo PaperMod
+   Aligned with https://luyiming123.github.io/homepage/
+   ========================================================================== */
+
+:root {
+  --theme: #ffffff;
+  --entry: #ffffff;
+  --primary: #222222;
+  --secondary: #59606b;
+  --tertiary: #eef0f4;
+  --content: #222222;
+  --code-block-bg: #f6f7f9;
+  --code-bg: #f6f7f9;
+  --border: #d8dde4;
+  --radius: 0px;
+  --main-width: 780px;
+  --nav-width: 920px;
+
+  --acad-heading: #3b6998;
+  --acad-link: #1f4e8c;
+  --acad-link-hover: #123463;
+  --acad-accent-bar: #f0c294;
+  --acad-accent-bar-hover: #d99b5e;
+  --acad-rule: #b8c0ca;
+  --acad-toptitle-rule: #9aa3ae;
+  --acad-surface: #f8f9fa;
+  --font-serif: Georgia, 'Charter', 'Palatino Linotype', 'Songti SC',
+    'Noto Serif SC', 'STSong', serif;
+  --font-mono: 'JetBrains Mono', Consolas, Menlo, monospace;
+}
+
+/* Pure white paper canvas across list and single pages */
+body,
+body.list,
+.main {
+  background: var(--theme);
+  color: var(--primary);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header & Navigation */
+.header {
+  background: var(--theme);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav {
+  line-height: 54px;
+}
+
+.logo a {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--acad-heading);
+  letter-spacing: 0.01em;
+}
+
+#menu a {
+  font-size: 0.96rem;
+  color: var(--acad-link);
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+#menu a:hover {
+  color: var(--acad-link-hover);
+  border-bottom: 1px dotted var(--secondary);
+}
+
+#menu .active {
+  color: var(--acad-heading);
+  font-weight: 700;
+  border-bottom: 2px solid var(--acad-heading);
+}
+
+/* Home-info header (jemdoc #toptitle inspired) */
+.first-entry.home-info {
+  min-height: auto;
+  margin: 12px 0 28px;
+  padding: 0 0 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px double var(--acad-toptitle-rule);
+  border-radius: 0;
+}
+
+.first-entry.home-info .entry-header h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--acad-heading);
+  margin: 0;
+}
+
+.first-entry.home-info .entry-content {
+  margin: 10px 0 10px;
+  color: var(--primary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.first-entry.home-info .entry-content a {
+  color: var(--acad-link);
+  box-shadow: none;
+  border-bottom: 1px dotted var(--acad-link);
+}
+
+.first-entry.home-info .entry-content a:hover {
+  color: var(--acad-link-hover);
+  border-bottom-style: solid;
+}
+
+.first-entry.home-info .social-icons {
+  padding-bottom: 0;
+}
+
+.first-entry.home-info .social-icons a {
+  color: var(--acad-link);
+}
+
+.first-entry.home-info .social-icons a:hover {
+  color: var(--acad-link-hover);
+}
+
+/* Page headers & post titles */
+.page-header {
+  margin-bottom: 24px;
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--acad-toptitle-rule);
+}
+
+.page-header h1,
+.post-title {
+  color: var(--acad-heading);
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.page-header .post-description {
+  color: var(--secondary);
+  font-size: 0.96rem;
+  margin-top: 6px;
+}
+
+.breadcrumbs,
+.breadcrumbs a {
+  color: var(--secondary);
+  font-size: 0.88rem;
+}
+
+.breadcrumbs a:hover {
+  color: var(--acad-link);
+}
+
+/* Post list entries: Kaiming He warm left accent bar, no card boxes */
+.post-entry {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-left: 4px solid var(--acad-accent-bar);
+  padding: 4px 0 4px 16px;
+  margin-bottom: 24px;
+  transition: border-left-color 0.15s ease, transform 0.1s ease;
+}
+
+.post-entry:hover {
+  border-left-color: var(--acad-accent-bar-hover);
+}
+
+.post-entry:active {
+  transform: none;
+}
+
+.post-entry:hover .entry-header h2 {
+  color: var(--acad-link);
+}
+
+.entry-header h2 {
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--primary);
+}
+
+.entry-content {
+  margin: 6px 0 8px;
+  color: #4a505a;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.entry-footer,
+.post-meta,
+.archive-meta {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--secondary);
+}
+
+/* Single post reading experience */
+.post-header {
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-content {
+  color: var(--content);
+  font-size: 16px;
+  line-height: 1.74;
+}
+
+.post-content h2 {
+  margin-top: 32px;
+  margin-bottom: 14px;
+  padding-bottom: 4px;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--acad-heading);
+  border-bottom: 1px solid var(--acad-rule);
+}
+
+.post-content h3 {
+  margin-top: 24px;
+  margin-bottom: 10px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--acad-heading);
+}
+
+.post-content h4 {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.post-content a {
+  color: var(--acad-link);
+  box-shadow: none;
+  border-bottom: 1px solid transparent;
+}
+
+.post-content a:hover {
+  color: var(--acad-link-hover);
+  border-bottom: 1px dotted var(--secondary);
+}
+
+.post-content blockquote {
+  margin: 18px 0;
+  padding: 10px 16px;
+  background: var(--acad-surface);
+  border-inline-start: 3px solid var(--acad-heading);
+  color: var(--primary);
+}
+
+.post-content code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 0;
+}
+
+.post-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
+/* Preserve KaTeX math fonts and allow clean horizontal scroll on mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Table of contents box */
+.toc {
+  background: var(--acad-surface);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 10px 16px;
+  margin-bottom: 24px;
+}
+
+.toc details summary {
+  font-weight: 700;
+  color: var(--acad-heading);
+  cursor: pointer;
+}
+
+.toc .inner a {
+  color: var(--acad-link);
+}
+
+.toc .inner a:hover {
+  color: var(--acad-link-hover);
+  text-decoration: underline;
+}
+
+/* Rectangular academic tags & archives */
+.post-tags a,
+.terms-tags a {
+  border-radius: 0;
+  background: var(--acad-surface);
+  border: 1px solid var(--border);
+  color: var(--acad-link);
+  font-size: 0.86rem;
+  line-height: 28px;
+}
+
+.post-tags a:hover,
+.terms-tags a:hover {
+  background: #eef2f7;
+  border-color: var(--acad-rule);
+}
+
+.archive-year-header {
+  color: var(--acad-heading);
+}
+
+.archive-entry {
+  border-left: 3px solid var(--acad-accent-bar);
+  padding-left: 12px;
+}
+
+/* Search box */
+#searchbox input {
+  border-radius: 0;
+  border: 1px solid var(--border);
+  background: var(--theme);
+  font-family: var(--font-serif);
+}
+
+#searchbox input:focus {
+  border-color: var(--acad-heading);
+}
+
+/* Footer */
+.footer {
+  margin-top: 40px;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 0.86rem;
+}
+
+.footer a {
+  color: var(--acad-link);
+  border-bottom: none;
+}
+
+.footer a:hover {
+  color: var(--acad-link-hover);
+  text-decoration: underline;
+}

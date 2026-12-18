@@ -29,6 +29,11 @@ pluralizeListTitles = false
 # ---------------- 导航菜单 ----------------
 # 想改菜单名字/顺序，改这里；weight 越小越靠左
 [[menu.main]]
+  name = "主页"
+  url = "https://luyiming123.github.io/homepage/"
+  weight = 5
+
+[[menu.main]]
   name = "文章"
   url = "/posts/"
   weight = 10
@@ -59,8 +64,8 @@ pluralizeListTitles = false
   description = "计算机科学的理论，与我在大学里的日常。"
   author = "Yiming Lu"
 
-  defaultTheme = "auto"          # 跟随系统深浅色；可填 light / dark
-  disableThemeToggle = false
+  defaultTheme = "light"         # 保持纯白学术纸面风格
+  disableThemeToggle = true
 
   ShowReadingTime = true
   ShowWordCount = true
@@ -74,7 +79,8 @@ pluralizeListTitles = false
 
   # 首页顶部标题（想加回一段介绍就补 Content = """..."""）
   [params.homeInfoParams]
-    Title = "你好，我是 Yiming Lu 👋"
+    Title = "Yiming Lu 的博客"
+    Content = "记录计算机科学、组合数学与概率论的学习笔记与随笔。[学术主页 ↗](https://luyiming123.github.io/homepage/)"
 
   # 社交链接图标（键名见 PaperMod 文档，如 github/twitter/email/zhihu…）
   [[params.socialIcons]]
