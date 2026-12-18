@@ -80,7 +80,6 @@ pluralizeListTitles = false
   # 首页顶部标题（想加回一段介绍就补 Content = """..."""）
   [params.homeInfoParams]
     Title = "Yiming Lu 的博客"
-    Content = "记录计算机科学、组合数学与概率论的学习笔记与随笔。[学术主页 ↗](https://luyiming123.github.io/homepage/)"
 
   # 社交链接图标（键名见 PaperMod 文档，如 github/twitter/email/zhihu…）
   [[params.socialIcons]]
