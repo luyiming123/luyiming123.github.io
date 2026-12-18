@@ -155,8 +155,8 @@ $$ A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad
 支持两种写作发布方式，可以随时混用：
 
 1. **本地写作 + 一键推流（推荐）**：
-   - 把写好的 `.md` 放到 `content/posts/`，直接双击根目录的 **`publish.cmd`**（或把任意 `.md` 文件直接**拖拽**到 `publish.cmd` 图标上）。
-   - 脚本会自动完成：为纯 Markdown 补全 `title / date` 头部 → 本地 `hugo --gc --minify` 校验公式无误 → 同步 GitHub 远端最新提交 → `git commit` & `git push origin main`。
+   - 把写好的 `.md` 放到 `content/posts/`，直接双击根目录的 **`publish.cmd`**（或把 `.md`、以及论文笔记对应的 `.pdf` **一起拖拽**到 `publish.cmd` 图标上）。
+   - 脚本会自动完成：将 `.pdf` 存入 `static/papers/` 并自动关联 `paper.pdf`、为纯 Markdown 补全 `title / date` 头部 → 本地 `hugo --gc --minify` 校验公式无误 → 同步 GitHub 远端最新提交 → `git commit` & `git push origin main`。
 2. **GitHub 网页端直接上传/编辑**：
    - 也可以直接在 GitHub 仓库的 `content/posts/` 目录下上传或修改 `.md` 文件，提交后同样自动触发部署；下次本地运行 `publish.cmd` 时会自动先同步远端再推送。
 

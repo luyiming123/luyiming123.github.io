@@ -1,0 +1,40 @@
+{{- with .Params.paper -}}
+<section class="paper-card" aria-label="Paper metadata">
+  <div class="paper-card-label">Paper Reference</div>
+  {{- if .title }}
+  <p class="paper-card-title">{{ .title }}</p>
+  {{- end }}
+  {{- if .authors }}
+  <p class="paper-card-authors">{{ .authors }}</p>
+  {{- end }}
+  {{- if or .venue .year }}
+  <p class="paper-card-venue">
+    {{- with .venue }}{{ . }}{{ end }}{{- if and .venue .year }}, {{ end }}{{- with .year }}{{ . }}{{ end -}}
+  </p>
+  {{- end }}
+  <div class="paper-card-actions">
+    {{- with .arxiv }}
+    <a class="paper-link" href="{{ . }}" target="_blank" rel="noopener">[arXiv]</a>
+    {{- end }}
+    {{- with .doi }}
+      {{- $doiUrl := cond (hasPrefix . "http") . (printf "https://doi.org/%s" .) -}}
+    <a class="paper-link" href="{{ $doiUrl }}" target="_blank" rel="noopener">[DOI]</a>
+    {{- end }}
+    {{- with .code }}
+    <a class="paper-link" href="{{ . }}" target="_blank" rel="noopener">[Code]</a>
+    {{- end }}
+    {{- with .pdf }}
+    <a class="paper-link" href="{{ . | relURL }}" target="_blank" rel="noopener">[PDF &#8599;]</a>
+    {{- end }}
+    <button
+      type="button"
+      class="paper-split-btn"
+      id="paper-split-toggle"
+      aria-expanded="false"
+      aria-controls="paper-reader-pane"
+    >
+      [Open Paper Split-View]
+    </button>
+  </div>
+</section>
+{{- end -}}

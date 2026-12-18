@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 POSTS_DIR = REPO_DIR / "content" / "posts"
+PAPERS_DIR = REPO_DIR / "static" / "papers"
 LIVE_URL = "https://luyiming123.github.io/"
 
 
@@ -90,23 +91,68 @@ def ensure_front_matter(md_path: Path) -> bool:
     return True
 
 
-def import_dropped_files(paths: list[str]) -> list[Path]:
-    imported: list[Path] = []
+def wire_paper_pdf(md_path: Path, pdf_name: str) -> bool:
+    """Attach /papers/<pdf_name> to a post's paper.pdf if empty or missing."""
+    raw = md_path.read_text(encoding="utf-8-sig")
+    pdf_val = f"/papers/{pdf_name}"
+
+    if re.search(r'(?m)^(\s*pdf:\s*)["\']?\s*["\']?\s*$', raw):
+        updated = re.sub(
+            r'(?m)^(\s*pdf:\s*)["\']?\s*["\']?\s*$',
+            rf'\1"{pdf_val}"',
+            raw,
+            count=1,
+        )
+        md_path.write_text(updated, encoding="utf-8")
+        return True
+
+    if re.search(r"(?m)^paper:\s*$", raw) and not re.search(r"(?m)^\s+pdf:", raw):
+        updated = re.sub(
+            r"(?m)^(paper:\s*)$",
+            rf'\1\n  pdf: "{pdf_val}"',
+            raw,
+            count=1,
+        )
+        md_path.write_text(updated, encoding="utf-8")
+        return True
+
+    return False
+
+
+def import_dropped_files(paths: list[str]) -> tuple[list[Path], list[Path]]:
+    imported_md: list[Path] = []
+    imported_pdf: list[Path] = []
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    PAPERS_DIR.mkdir(parents=True, exist_ok=True)
+
     for raw_arg in paths:
         src = Path(raw_arg).expanduser().resolve()
         if not src.is_file():
             print(f"[WARN] Skipping missing file: {raw_arg}")
             continue
-        if src.suffix.lower() != ".md":
-            print(f"[WARN] Skipping non-Markdown file: {src.name}")
-            continue
-        dst = POSTS_DIR / src.name
-        if src != dst:
-            shutil.copy2(src, dst)
-            print(f"[ADD] Copied {src.name} -> content/posts/{dst.name}")
-        imported.append(dst)
-    return imported
+        suffix = src.suffix.lower()
+        if suffix == ".md":
+            dst = POSTS_DIR / src.name
+            if src != dst:
+                shutil.copy2(src, dst)
+                print(f"[ADD] Copied {src.name} -> content/posts/{dst.name}")
+            imported_md.append(dst)
+        elif suffix == ".pdf":
+            dst = PAPERS_DIR / src.name
+            if src != dst:
+                shutil.copy2(src, dst)
+                print(f"[ADD] Copied {src.name} -> static/papers/{dst.name}")
+            imported_pdf.append(dst)
+        else:
+            print(f"[WARN] Skipping unsupported file: {src.name}")
+
+    if len(imported_md) == 1 and len(imported_pdf) == 1:
+        if wire_paper_pdf(imported_md[0], imported_pdf[0].name):
+            print(
+                f"[META] Linked paper.pdf -> /papers/{imported_pdf[0].name} in {imported_md[0].name}"
+            )
+
+    return imported_md, imported_pdf
 
 
 def build_commit_message(status_lines: list[str]) -> str:
