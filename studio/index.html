@@ -41,7 +41,7 @@
           </button>
         </div>
         <span id="save-status" class="save-status">Saved</span>
-        <button type="button" id="btn-lock" disabled>设置密码</button>
+        <button type="button" id="btn-lock" disabled>Set Password</button>
         <button type="button" id="btn-save">Save (Ctrl+S)</button>
         <button type="button" id="btn-publish" class="btn-primary">
           Publish &#8599;
@@ -210,16 +210,16 @@
       <pre id="publish-drawer-log"></pre>
     </div>
 
-    <dialog id="lock-dialog" class="modal-card" lang="zh-CN">
+    <dialog id="lock-dialog" class="modal-card" lang="en">
       <form method="dialog">
-        <h2>文章密码</h2>
-        <p class="modal-desc">正文和摘要将加密。标题、标签、论文信息、图片和 PDF 仍公开。忘记密码无法找回，历史版本不受保护。</p>
-        <input type="password" required autocomplete="off" aria-label="文章密码" placeholder="输入密码" />
-        <input type="password" autocomplete="off" aria-label="确认密码" placeholder="再次输入密码" />
+        <h2>Post password</h2>
+        <p class="modal-desc">Encryption protects the post body and summary. The title, tags, paper details, images, and PDFs remain public. Earlier versions are unaffected. Lost passwords cannot be recovered.</p>
+        <input type="password" required autocomplete="off" aria-label="Post password" placeholder="Enter password" />
+        <input type="password" autocomplete="off" aria-label="Confirm password" placeholder="Re-enter password" />
         <div class="modal-actions">
-          <button value="apply" class="btn-primary">确定</button>
-          <button value="remove" formnovalidate>取消加密</button>
-          <button value="cancel" formnovalidate>返回</button>
+          <button value="apply" class="btn-primary">OK</button>
+          <button value="remove" formnovalidate>Remove Password</button>
+          <button value="cancel" formnovalidate>Cancel</button>
         </div>
       </form>
     </dialog>

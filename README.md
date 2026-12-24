@@ -6,16 +6,16 @@
 
 ---
 
-## 给单篇文章设置密码
+## Password-protected posts
 
-1. 双击 `studio.cmd`，在 Paper Studio 中新建或选择文章。建议新文章先设置密码，再写正文。
-2. 点击顶部的「设置密码」，输入两次至少 12 位的独立强密码，确认后自动保存。请用密码管理器保管密码，忘记后无法找回。
-3. 点击 Publish 发布。读者打开文章后输入密码即可阅读，刷新后需重新输入。
-4. 再次编辑时先输入原密码。点击「修改密码」可换密码或取消加密，重新发布后生效。
+1. Open `studio.cmd` and select or create a post in Paper Studio. For a new post, set the password before writing.
+2. Click **Set Password** and enter a unique password of at least 12 characters twice. Click **OK** to save automatically. Keep the password in a password manager. Lost passwords cannot be recovered.
+3. Click **Publish**. Readers see “This post is encrypted.” in the post list. They must enter the password again after refreshing the page.
+4. To edit a protected post, unlock it first. Use **Change Password** to set a new password or choose **Remove Password**. Publish again to update the site.
 
-正文和摘要在浏览器中用 PBKDF2-SHA256 和 AES-256-GCM 加密，Markdown 文件的 `sealed` 字段只保存密文及解密所需的公开参数。请通过 Studio 编辑加密文章，不要在文件中追加明文。解锁后显示 Studio 预览版排版，支持公式，不生成 Hugo 目录或解析 Hugo 短代码。
+Studio encrypts the body and summary in the browser using PBKDF2-SHA256 and AES-256-GCM. The Markdown file stores the encrypted payload and public parameters in `sealed`. Edit protected posts in Studio. Any text added directly to the file is unencrypted. Unlocked posts use the Studio preview layout with math support. Hugo shortcodes and the automatic table of contents are unavailable.
 
-标题、日期、标签、描述（description）、论文信息、图片和 PDF 等仍然公开。已发布或提交过的明文可能仍保留在缓存和 Git 历史中。改密也不能撤回旧版本。请勿用此功能存放高敏感资料。
+Titles, dates, tags, descriptions, paper details, images, and PDFs remain public. Previously published content may remain in caches and Git history. Changing a password does not revoke access to earlier versions. Avoid storing highly sensitive information here.
 
 ## 一、目录结构
 

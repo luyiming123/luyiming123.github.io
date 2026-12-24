@@ -1,10 +1,10 @@
-<form id="post-lock" data-sealed="{{ . }}" lang="zh-CN">
-  <label for="post-key">本文已加密，请输入密码阅读</label>
+<form id="post-lock" data-sealed="{{ . }}" lang="en">
+  <label for="post-key">Enter the password to read this post.</label>
   <div>
-    <input id="post-key" type="password" autocomplete="off" required placeholder="文章密码">
-    <button type="submit">解锁阅读</button>
+    <input id="post-key" type="password" autocomplete="off" required placeholder="Post password">
+    <button type="submit">Unlock</button>
   </div>
   <p role="status"></p>
-  <noscript>请启用 JavaScript 后再解锁。</noscript>
+  <noscript>Enable JavaScript to unlock this post.</noscript>
 </form>
 <script type="module" src="{{ "js/unlock.js" | relURL }}"></script>

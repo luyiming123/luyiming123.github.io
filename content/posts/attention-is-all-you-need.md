@@ -2,7 +2,7 @@
 title: "[Paper Notes] Attention Is All You Need (Transformer)"
 date: 2026-12-18
 draft: false
-summary: "🔒 本文已加密，输入密码后可阅读。"
+summary: "This post is encrypted."
 tags: ["Paper Notes", "Deep Learning", "Transformer"]
 categories: ["Paper Notes"]
 ShowToc: true

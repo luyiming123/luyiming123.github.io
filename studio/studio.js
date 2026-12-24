@@ -83,14 +83,14 @@ let saving = false;
 
 function requestPassword(unlocking) {
   const [first, repeat] = lockDialog.querySelectorAll('input');
-  lockDialog.querySelector('h2').textContent = unlocking ? '解锁文章' : '设置文章密码（至少 12 位）';
+  lockDialog.querySelector('h2').textContent = unlocking ? 'Unlock Post' : 'Set a password (at least 12 characters)';
   first.minLength = unlocking ? 1 : 12;
   repeat.hidden = repeat.disabled = unlocking;
   repeat.required = !unlocking;
   lockDialog.querySelector('[value=remove]').hidden = unlocking || !postPassword;
   first.oninput = repeat.oninput = () => {
-    repeat.setCustomValidity(first.value === repeat.value ? '' : '两次密码不一致');
-    first.setCustomValidity(first.value.trim() ? '' : '请输入密码');
+    repeat.setCustomValidity(first.value === repeat.value ? '' : 'Passwords do not match.');
+    first.setCustomValidity(first.value.trim() ? '' : 'Enter a password.');
   };
   first.setCustomValidity('');
   repeat.setCustomValidity('');
@@ -107,9 +107,9 @@ function requestPassword(unlocking) {
 
 lockButton.onclick = async () => {
   const next = await requestPassword(false);
-  if (next === null || (!next && !confirm('保存后正文和摘要将公开，确定取消加密？'))) return;
+  if (next === null || (!next && !confirm('Remove the password? The post and summary will be public once published.'))) return;
   postPassword = next;
-  lockButton.textContent = next ? '修改密码' : '设置密码';
+  lockButton.textContent = next ? 'Change Password' : 'Set Password';
   setDirty(true);
   await saveCurrentPost();
 };
@@ -266,14 +266,14 @@ async function openPost(filename) {
         delete data.meta.sealed;
         break;
       } catch {
-        alert('密码错误或文章已损坏，请重试。');
+        alert('Incorrect password or damaged post. Please try again.');
       }
     }
   }
   postPassword = password;
   savedLocked = Boolean(password);
   lockButton.disabled = false;
-  lockButton.textContent = password ? '修改密码' : '设置密码';
+  lockButton.textContent = password ? 'Change Password' : 'Set Password';
   currentFile = data.filename;
   currentMeta = data.meta || {};
   mdEditor.value = data.body || '';
@@ -307,7 +307,7 @@ async function saveCurrentPost() {
         body, summary: meta.summary, html: rendered.innerHTML,
         display: { ShowReadingTime: meta.ShowReadingTime, ShowWordCount: meta.ShowWordCount },
       });
-      payload.meta.summary = '🔒 本文已加密，输入密码后可阅读。';
+      payload.meta.summary = 'This post is encrypted.';
       payload.meta.ShowReadingTime = false;
       payload.meta.ShowWordCount = false;
       payload.body = '';
