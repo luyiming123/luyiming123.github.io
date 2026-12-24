@@ -585,6 +585,10 @@ button:disabled {
   color: var(--muted);
 }
 
+#lock-dialog { margin: auto; }
+#lock-dialog::backdrop { background: #14213d55; }
+#lock-dialog input { margin-bottom: 8px; }
+.modal-card input[type='password'],
 .modal-card input[type='text'] {
   width: 100%;
   padding: 7px 10px;

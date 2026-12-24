@@ -73,6 +73,47 @@ const publishDrawerTitle = document.getElementById('publish-drawer-title');
 const publishDrawerLog = document.getElementById('publish-drawer-log');
 const publishDrawerClose = document.getElementById('publish-drawer-close');
 
+import { sealPost, openSealedPost } from '/js/post-lock.js';
+
+const lockButton = document.querySelector('#btn-lock');
+const lockDialog = document.querySelector('#lock-dialog');
+let postPassword = '';
+let savedLocked = false;
+let saving = false;
+
+function requestPassword(unlocking) {
+  const [first, repeat] = lockDialog.querySelectorAll('input');
+  lockDialog.querySelector('h2').textContent = unlocking ? '解锁文章' : '设置文章密码（至少 12 位）';
+  first.minLength = unlocking ? 1 : 12;
+  repeat.hidden = repeat.disabled = unlocking;
+  repeat.required = !unlocking;
+  lockDialog.querySelector('[value=remove]').hidden = unlocking || !postPassword;
+  first.oninput = repeat.oninput = () => {
+    repeat.setCustomValidity(first.value === repeat.value ? '' : '两次密码不一致');
+    first.setCustomValidity(first.value.trim() ? '' : '请输入密码');
+  };
+  first.setCustomValidity('');
+  repeat.setCustomValidity('');
+  lockDialog.returnValue = '';
+  lockDialog.showModal();
+  return new Promise(resolve => {
+    lockDialog.onclose = () => {
+      const action = lockDialog.returnValue;
+      resolve(action === 'apply' ? first.value : action === 'remove' ? '' : null);
+      first.value = repeat.value = '';
+    };
+  });
+}
+
+lockButton.onclick = async () => {
+  const next = await requestPassword(false);
+  if (next === null || (!next && !confirm('保存后正文和摘要将公开，确定取消加密？'))) return;
+  postPassword = next;
+  lockButton.textContent = next ? '修改密码' : '设置密码';
+  setDirty(true);
+  await saveCurrentPost();
+};
+
 let currentFile = '';
 let currentMeta = {};
 let isDirty = false;
@@ -132,7 +173,7 @@ async function refreshPostsList(selectFilename = '') {
     opt.value = p.filename;
     const prefix = p.hasPaper ? '[Paper] ' : '';
     const draft = p.draft ? ' (draft)' : '';
-    opt.textContent = `${prefix}${p.title}${draft}`;
+    opt.textContent = (p.locked ? '🔒 ' : '') + `${prefix}${p.title}${draft}`;
     postSelect.appendChild(opt);
   });
 
@@ -206,6 +247,33 @@ async function openPost(filename) {
   const res = await fetch(`/api/post?file=${encodeURIComponent(filename)}`);
   if (!res.ok) return;
   const data = await res.json();
+  let password = '';
+  if (data.meta?.sealed) {
+    while (true) {
+      password = await requestPassword(true);
+      if (!password) {
+        postSelect.value = currentFile;
+        return;
+      }
+      try {
+        const post = await openSealedPost(password, data.meta.sealed);
+        data.body = post.body;
+        data.meta.summary = post.summary;
+        for (const name of ['ShowReadingTime', 'ShowWordCount']) {
+          if (post.display?.[name] === undefined) delete data.meta[name];
+          else data.meta[name] = post.display[name];
+        }
+        delete data.meta.sealed;
+        break;
+      } catch {
+        alert('密码错误或文章已损坏，请重试。');
+      }
+    }
+  }
+  postPassword = password;
+  savedLocked = Boolean(password);
+  lockButton.disabled = false;
+  lockButton.textContent = password ? '修改密码' : '设置密码';
   currentFile = data.filename;
   currentMeta = data.meta || {};
   mdEditor.value = data.body || '';
@@ -223,24 +291,50 @@ async function openPost(filename) {
 }
 
 async function saveCurrentPost() {
-  if (!currentFile) return;
+  if (!currentFile || saving) return false;
+  const filename = currentFile;
   const meta = collectMetaFromForm();
-  const res = await fetch('/api/post', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      filename: currentFile,
-      meta,
-      body: mdEditor.value,
-    }),
-  });
-  const data = await res.json();
-  if (data.ok) {
+  const body = mdEditor.value;
+  const payload = { filename, meta: { ...meta }, body, removeLock: savedLocked && !postPassword };
+  saving = true;
+  lockButton.disabled = btnSave.disabled = postSelect.disabled = true;
+  btnNewArxiv.disabled = btnNewNote.disabled = true;
+  try {
+    if (postPassword) {
+      const rendered = document.createElement('div');
+      renderMarkdown(body, rendered);
+      payload.meta.sealed = await sealPost(postPassword, {
+        body, summary: meta.summary, html: rendered.innerHTML,
+        display: { ShowReadingTime: meta.ShowReadingTime, ShowWordCount: meta.ShowWordCount },
+      });
+      payload.meta.summary = '🔒 本文已加密，输入密码后可阅读。';
+      payload.meta.ShowReadingTime = false;
+      payload.meta.ShowWordCount = false;
+      payload.body = '';
+    }
+    const res = await fetch('/api/post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    if (currentFile !== filename) return false;
+    savedLocked = Boolean(postPassword);
+    const option = Array.from(postSelect.options).find(o => o.value === filename);
+    if (option) option.textContent = (savedLocked ? '🔒 ' : '') + option.textContent.replace(/^🔒 /, '');
+    const changed = body !== mdEditor.value || JSON.stringify(meta) !== JSON.stringify(collectMetaFromForm());
     currentMeta = meta;
-    setDirty(false);
-    showToast(`Saved ${currentFile}`);
-  } else {
-    showToast(`Save failed: ${data.error || 'unknown error'}`);
+    setDirty(changed);
+    showToast('Saved ' + filename);
+    return !changed;
+  } catch (error) {
+    showToast('Save failed: ' + error.message);
+    return false;
+  } finally {
+    saving = false;
+    lockButton.disabled = btnSave.disabled = postSelect.disabled = false;
+    btnNewArxiv.disabled = btnNewNote.disabled = false;
   }
 }
 
@@ -302,8 +396,9 @@ function insertAtCursor(text) {
 }
 
 postSelect.addEventListener('change', async () => {
-  if (isDirty) {
-    await saveCurrentPost();
+  if (isDirty && !(await saveCurrentPost())) {
+    postSelect.value = currentFile;
+    return;
   }
   await openPost(postSelect.value);
 });
@@ -315,7 +410,10 @@ btnSave.addEventListener('click', saveCurrentPost);
    -------------------------------------------------------------------------- */
 function renderPreview() {
   if (!previewContent || !window.marked) return;
-  const raw = mdEditor.value || '';
+  renderMarkdown(mdEditor.value, previewContent);
+}
+
+function renderMarkdown(raw, previewContent) {
   const mathTokens = [];
 
   const protect = (src) =>
@@ -348,6 +446,7 @@ function renderPreview() {
     });
   }
 
+  if (!previewContent.isConnected) return;
   previewContent.querySelectorAll('a[href^="#p"]').forEach((link) => {
     const m = (link.getAttribute('href') || '').match(/^#p(\d+)$/i);
     if (!m) return;
@@ -982,7 +1081,7 @@ modalConfirm.addEventListener('click', async () => {
 });
 
 btnPublish.addEventListener('click', async () => {
-  if (isDirty) await saveCurrentPost();
+  if (saving || (isDirty && !(await saveCurrentPost()))) return;
   btnPublish.disabled = true;
   publishDrawer.hidden = false;
   publishDrawerTitle.textContent = 'Publishing to GitHub...';

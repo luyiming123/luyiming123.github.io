@@ -5,6 +5,6 @@
   因此必须整目录原样发布，不能走 Hugo 的 assets 指纹化流程（指纹化会改路径）。
 */ -}}
 
-{{- if .Page.Store.Get "hasMath" -}}
+{{- if or .Params.sealed (.Page.Store.Get "hasMath") -}}
   <link rel="stylesheet" href="{{ "katex/katex.min.css" | relURL }}">
 {{- end -}}

@@ -53,6 +53,10 @@
 
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- with .Params.sealed }}
+  {{- if $.RawContent | strings.TrimSpace }}{{ errorf "Protected post contains plaintext: %s" $.File.Path }}{{ end }}
+  {{ partial "post_lock.html" . }}
+  {{- else }}
   {{- if (.Param "ShowToc") }}
   {{- partial "toc.html" . }}
   {{- end }}
@@ -65,6 +69,7 @@
   </div>
   {{- end }}
 
+  {{- end }}
   {{- partial "extend_post_content.html" . }}
 
   <footer class="post-footer">

@@ -1,0 +1,15 @@
+#post-lock {
+  padding: var(--gap);
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+#post-lock div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+#post-lock input, #post-lock button {
+  font: inherit;
+  padding: 9px 16px;
+  border-radius: var(--radius);
+}
+#post-lock input { flex: 1; min-width: 0; background: var(--theme); color: var(--primary); border: 1px solid var(--secondary); }
+#post-lock button { background: var(--primary); color: var(--theme); }
+#post-lock p:not(:empty) { font-size: 15px; margin-top: 10px; }

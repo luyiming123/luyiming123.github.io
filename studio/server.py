@@ -191,6 +191,7 @@ def list_posts_summary() -> list[dict[str, Any]]:
                 "title": str(meta.get("title") or md.stem),
                 "date": str(meta.get("date") or ""),
                 "draft": bool(meta.get("draft", False)),
+                "locked": bool(meta.get("sealed")),
                 "hasPaper": bool(paper),
                 "pdf": str(paper.get("pdf") or "") if paper else "",
             }
@@ -250,6 +251,8 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.unquote(parsed.path)
         qs = urllib.parse.parse_qs(parsed.query)
 
+        if path == "/js/post-lock.js":
+            return self.send_file(STATIC_DIR / "js/post-lock.js")
         if path == "/":
             return self.send_file(STUDIO_DIR / "index.html")
         if path in ("/studio.css", "/studio.js"):
@@ -299,6 +302,12 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
                     return self.send_json(400, {"error": "Invalid filename"})
                 meta = payload.get("meta") or {}
                 body = str(payload.get("body") or "")
+                if "sealed" in meta and (body.strip() or not meta["sealed"]):
+                    return self.send_json(400, {"error": "Invalid protected post"})
+                if target.exists() and not meta.get("sealed") and not payload.get("removeLock"):
+                    old, _ = parse_front_matter(target.read_text(encoding="utf-8-sig"))
+                    if old.get("sealed"):
+                        return self.send_json(409, {"error": "Reopen the protected post first"})
                 target.write_text(serialize_front_matter(meta, body), encoding="utf-8")
                 return self.send_json(200, {"ok": True, "filename": target.name})
 

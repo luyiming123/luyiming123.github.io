@@ -882,6 +882,7 @@ if (workspace && workspace.dataset.hasPaper === 'true') {
   });
 
   initNoteCitations();
+  document.addEventListener('post-unlocked', initNoteCitations, { once: true });
 
   // URL Deep-Linking: ?split=1&p=4&q=...
   const params = new URLSearchParams(window.location.search);
