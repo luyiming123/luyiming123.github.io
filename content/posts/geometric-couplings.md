@@ -18,6 +18,8 @@ paper:
 
 [Download the full paper (PDF, 18 pages)](/papers/geometric-couplings.pdf)
 
+**AI disclosure.** AI generated most of this paper. My only contribution was to suggest a few ideas for the proofs of Theorem 1 and Theorem 4.
+
 ## Abstract
 
 Positive random features estimate the softmax kernel using Gaussian projection vectors. Their directions can depend on the sampled lengths. We study which choices reduce mean squared error simultaneously at every nonzero input scale. For $4\le m\le d+1$, we give a rule that retains independent Gaussian radii and strictly improves on cyclic SimRFs+ in expectation at every such scale. The rule checks finitely many lower moments of the squared pairwise sums and uses one weak majorization test to control all remaining orders. Increasing the test order expands the acceptance set monotonically without requiring kernel inputs. For fixed $m$ and fixed scale, the improvement in normalized mean squared error has order $d^{-1}$. With four features we characterize exactly when the Jensen lower bound is attainable and prove that the probability of failure is asymptotic to $3\sqrt{15}(5/9)^d/(2\sqrt{\pi d})$. We also characterize simultaneous optimality for all positive quadruples and for almost every length vector with $m\ge3$, under the dimension assumptions stated below. Outside the four-feature case, almost every length vector satisfying the strict polygon inequality admits no simultaneous optimum. Finally, if dependence among radii is permitted, a local rearrangement strictly improves every independent-radius rule in the stated geometric class for $4\le m\le d+1$.
