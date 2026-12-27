@@ -18,7 +18,10 @@
     </div>
 {{- end }}
 
-<article class="post-single">
+<article class="post-single{{ if .Params.texFacsimile }} preprint{{ end }}">
+  {{ if .Params.texFacsimile }}
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{{ hugo.Data.couplings.glyphs | safeHTML }}</defs></svg>
+  {{ end }}
   <header class="post-header">
     {{ partial "breadcrumbs.html" . }}
     <h1 class="post-title entry-hint-parent">
@@ -64,7 +67,11 @@
   {{- if .Content }}
   <div class="post-content md-content">
     {{- if not (.Param "disableAnchoredHeadings") }}
-    {{- partial "anchored_headings.html" .Content -}}
+    {{- $body := .Content -}}
+    {{- if .Params.texFacsimile -}}
+      {{- $body = replace (replace $body "<table>" "<div class=\"paper-table\" tabindex=\"0\"><table>") "</table>" "</table></div>" | safeHTML -}}
+    {{- end -}}
+    {{- partial "anchored_headings.html" $body -}}
     {{- else }}{{ .Content }}{{ end }}
   </div>
   {{- end }}

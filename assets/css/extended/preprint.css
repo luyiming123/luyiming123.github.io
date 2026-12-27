@@ -1,0 +1,53 @@
+/* Typeset preprint. Keep math in the same em scale as the surrounding text. */
+.preprint {font-family:"Times New Roman",Times,"Liberation Serif",serif; color:#111}
+.preprint .post-header {margin:2.1em auto .7em;text-align:center}
+.preprint .post-title {font: bold 1.96em/1.13 "Times New Roman",Times,serif;color:#111;text-wrap:balance;border:none}
+.preprint .post-header::before {content:"Preprint   ·   Version 1.1";font-variant:small-caps;letter-spacing:.07em;display:block;margin-bottom:1em}
+.preprint .paper-card {padding:0;border:0;background:none;text-align:center;margin:.8em 0}
+.preprint :is(.paper-card-label,.paper-card-title,.paper-card-venue) {display:none}
+.preprint .paper-card-actions {justify-content:center}
+.preprint .post-content {font-size:17px;line-height:1.39;color:#111;container-type:inline-size}
+.preprint .post-content p {margin:0 0 .68em}
+.preprint .post-content h2,.preprint .post-content h3 {color:inherit;border:0;padding:0;line-height:1.22;margin:1.45em 0 .62em;font-size:1.32em}
+.preprint .post-content h3 {font-size:1.1em}
+.preprint .post-content #abstract {text-align:center;font-size:1.08em;margin-top:1.5em}
+.preprint #abstract + p {font-size:.94em;margin:0 5% 1em}
+.preprint .tex-reader {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.preprint .tex-ink {display:inline-block;max-width:none;overflow:visible;fill:currentColor;margin:0;flex:none}
+.preprint .tex-inline {position:relative;display:inline-block;max-width:100%;vertical-align:baseline;line-height:1}
+.preprint .tex-block {position:relative;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;padding:.34em .1em;margin:.65em 0 .85em;line-height:1}
+.preprint .tex-block svg {margin:auto}
+.preprint .tex-block:has(.tex-number)::before {content:"";width:2.35em;flex:none}
+.preprint .tex-number {width:2.35em;text-align:right;flex:none}
+.preprint .paper-table {overflow:auto;margin:1.35em 0;padding:1px 0}
+.preprint .post-content table {display:table;width:auto;margin:0 auto;border-collapse:collapse;border-block:1.5px solid #111;font-size:.91em;line-height:1.22;font-variant-numeric:tabular-nums}
+.preprint .post-content .paper-table table :is(th,td) {border:none;line-height:1.22;background:none;padding:.24em .74em;min-width:0;white-space:nowrap;font-weight:normal}
+.preprint .post-content .paper-table table th {border-bottom:1px solid #333;padding-block:.42em}
+.preprint .post-content .paper-table:first-of-type :is(td,th) {white-space:normal;vertical-align:top;text-align:left}
+.preprint .paper-table:first-of-type th:first-child {width:22%}
+.preprint .paper-table:first-of-type th:nth-child(2) {width:39%}
+@container (max-width:560px) {
+  .preprint .post-content .paper-table table {font-size:.84em}
+  .preprint .post-content .paper-table table :is(th,td) {padding-inline:.38em}
+  .preprint #abstract + p {margin-inline:0}
+  .preprint .tex-block {font-size:.94em}
+}
+@media(max-width:600px) {
+  .preprint .post-title {font-size:1.55em}
+  .preprint .post-content {font-size:16px}
+}
+
+.preprint .breadcrumbs,.preprint .post-content > p:first-child {display:none}
+.preprint .post-content > p:nth-child(2) {text-align:center;font-size:.9em;color:#555}
+.preprint .post-content .paper-table table th {padding-block:.4em}
+.preprint .paper-table:not(:first-of-type) :is(td,th) {font-variant-numeric:tabular-nums}
+.preprint .post-content .paper-table table tr:last-child td {padding-bottom:.43em}
+.preprint .post-content .paper-table table tbody tr:first-child td {padding-top:.43em}
+
+.preprint .post-content .paper-table:nth-of-type(2) td:first-child {white-space:normal;max-width:15em}
+@container (max-width:430px) {
+  .preprint .post-content .paper-table:last-of-type table {font-size:.8em}
+  .preprint .post-content .paper-table:last-of-type table :is(th,td) {padding-inline:.2em}
+  .preprint .tex-block:has(.tex-number)::before {width:0}
+  .preprint .tex-number {width:auto;padding-left:.5em}
+}

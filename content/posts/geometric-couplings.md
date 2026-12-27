@@ -8,6 +8,7 @@ tags: ["Random Features", "Softmax Kernel", "Variance Reduction"]
 categories: ["Preprints"]
 ShowToc: true
 hideMeta: true
+texFacsimile: true
 paper:
   title: "Geometric Couplings for Positive Random Features Across All Input Scales"
   venue: "Preprint v1.1"

@@ -11,7 +11,17 @@
   {{- with .Err -}}
     {{- errorf "数学公式渲染失败（KaTeX）：%s，位置：%s" . $.Position -}}
   {{- else -}}
-    {{- .Value -}}
+    {{- $svg := "" -}}
+    {{- if $.Page.Params.texFacsimile -}}
+      {{- $source := trim (replace $.Inner "\r" "") " \t\n" -}}
+      {{- $svg = index hugo.Data.couplings.items (sha256 (printf "%s:%s" $.Type $source)) -}}
+    {{- end -}}
+    {{- if $svg -}}
+      {{- $math := transform.ToMath $.Inner (dict "output" "mathml" "displayMode" (eq $.Type "block")) -}}
+      <span class="tex-{{ $.Type }}" title="{{ trim $.Inner " \t\r\n" }}"><span class="tex-reader">{{ $math }}</span>{{ $svg | safeHTML }}</span>
+    {{- else -}}
+      {{- .Value -}}
+    {{- end -}}
     {{- $.Page.Store.Set "hasMath" true -}}
   {{- end -}}
 {{- end -}}
