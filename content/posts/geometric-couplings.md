@@ -18,7 +18,8 @@ paper:
 
 [Download the full paper (PDF, 18 pages)](/papers/geometric-couplings.pdf)
 
-**AI disclosure.** AI generated most of this paper. My contribution was limited to providing a few suggestions for the proofs of Theorem 1 and Theorem 2.
+**AI disclosure.** AI generated most of this paper. My contribution was limited to providing a few suggestions for the proofs of Theorem 1 and Theorem 2.\
+**Just for fun.** I will not submit this paper to any academic conference or journal.
 
 ## Abstract
 
