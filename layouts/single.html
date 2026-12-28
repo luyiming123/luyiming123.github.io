@@ -19,7 +19,7 @@
 {{- end }}
 
 <article class="post-single{{ if .Params.texFacsimile }} preprint{{ end }}">
-  {{ if .Params.texFacsimile }}
+  {{ if and .Params.texFacsimile (not .Params.sealed) hugo.Data.couplings }}
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{{ hugo.Data.couplings.glyphs | safeHTML }}</defs></svg>
   {{ end }}
   <header class="post-header">

@@ -37,8 +37,8 @@
   .preprint .post-content {font-size:16px}
 }
 
-.preprint .breadcrumbs,.preprint .post-content > p:first-child {display:none}
-.preprint .post-content > p:nth-child(2) {text-align:center;font-size:.9em;color:#555}
+.preprint .breadcrumbs {display:none}
+.preprint .post-content > p:first-of-type {text-align:center;font-size:.9em;color:#555}
 .preprint .post-content .paper-table table th {padding-block:.4em}
 .preprint .paper-table:not(:first-of-type) :is(td,th) {font-variant-numeric:tabular-nums}
 .preprint .post-content .paper-table table tr:last-child td {padding-bottom:.43em}

@@ -12,7 +12,7 @@
     {{- errorf "数学公式渲染失败（KaTeX）：%s，位置：%s" . $.Position -}}
   {{- else -}}
     {{- $svg := "" -}}
-    {{- if $.Page.Params.texFacsimile -}}
+    {{- if and $.Page.Params.texFacsimile hugo.Data.couplings -}}
       {{- $source := trim (replace $.Inner "\r" "") " \t\n" -}}
       {{- $svg = index hugo.Data.couplings.items (sha256 (printf "%s:%s" $.Type $source)) -}}
     {{- end -}}
