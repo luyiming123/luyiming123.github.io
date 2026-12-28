@@ -33,6 +33,50 @@
     });
   }
 
+  // A long preprint can have several screens of contents. Follow the section
+  // the reader is in, including jumps directly to an equation or a table.
+  if (tocDetails.closest('.preprint') && headingToLink.size) {
+    var headings = Array.from(headingToLink.keys());
+    var activeIndex = -1;
+    var queued = false;
+
+    function followPreprint() {
+      queued = false;
+      if (!tocDetails.open || window.innerWidth < 1320) return;
+      var lo = 0;
+      var hi = headings.length;
+      var line = Math.min(window.innerHeight / 4, 200);
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (headings[mid].getBoundingClientRect().top <= line) lo = mid + 1;
+        else hi = mid;
+      }
+      var i = Math.max(0, lo - 1);
+      if (i === activeIndex) return;
+      activeIndex = i;
+      var link = headingToLink.get(headings[i]);
+      setActive(link);
+      if (tocDetails.matches(':hover, :focus-within')) return;
+      var item = link.getBoundingClientRect();
+      var box = tocDetails.getBoundingClientRect();
+      if (item.top < box.top + 15 || item.bottom > box.bottom - 15) {
+        tocDetails.scrollTop += item.top - box.top - box.height / 3;
+      }
+    }
+
+    function scheduleFollow() {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(followPreprint);
+    }
+
+    window.addEventListener('scroll', scheduleFollow, {passive: true});
+    window.addEventListener('resize', scheduleFollow);
+    tocDetails.addEventListener('toggle', scheduleFollow);
+    scheduleFollow();
+    return;
+  }
+
   var observer = new IntersectionObserver(
     function (entries) {
       entries.forEach(function (entry) {

@@ -1,0 +1,2 @@
+{{- /* Render inline math inside the preprint's HTML table cells with the same hook as prose. */ -}}
+{{- .Page.RenderString (printf "$%s$" (.Get 0)) -}}

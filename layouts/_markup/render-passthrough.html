@@ -1,27 +1,20 @@
-{{- /*
-  数学公式渲染钩子（Hugo 内置 KaTeX，构建时渲染，页面无需加载 JS）
-
-  支持的分隔符（与 hugo.toml 的 passthrough 配置一致）：
-    行内： $...$    或  \(...\)
-    独立： $$...$$  或  \[...\]
-*/ -}}
-
-{{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
-{{- with try (transform.ToMath .Inner $opts) -}}
-  {{- with .Err -}}
-    {{- errorf "数学公式渲染失败（KaTeX）：%s，位置：%s" . $.Position -}}
-  {{- else -}}
-    {{- $svg := "" -}}
-    {{- if and $.Page.Params.texFacsimile hugo.Data.couplings -}}
-      {{- $source := trim (replace $.Inner "\r" "") " \t\n" -}}
-      {{- $svg = index hugo.Data.couplings.items (sha256 (printf "%s:%s" $.Type $source)) -}}
-    {{- end -}}
-    {{- if $svg -}}
-      {{- $math := transform.ToMath $.Inner (dict "output" "mathml" "displayMode" (eq $.Type "block")) -}}
-      <span class="tex-{{ $.Type }}" title="{{ trim $.Inner " \t\r\n" }}"><span class="tex-reader">{{ $math }}</span>{{ $svg | safeHTML }}</span>
+{{- /* Reuse the preprint's TeX outlines and accessible MathML when the
+       formula is an exact match. Edits and other posts still use KaTeX. */ -}}
+{{- $cached := "" -}}
+{{- $source := trim (replace .Inner "\r" "") " \t\n" -}}
+{{- if and .Page.Params.texFacsimile hugo.Data.couplings -}}
+  {{- $cached = index hugo.Data.couplings.items (sha256 (printf "%s:%s" .Type $source)) -}}
+{{- end -}}
+{{- if $cached -}}
+  <span class="tex-{{ .Type }}" title="{{ $source }}">{{ $cached | safeHTML }}</span>
+{{- else -}}
+  {{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
+  {{- with try (transform.ToMath .Inner $opts) -}}
+    {{- with .Err -}}
+      {{- errorf "数学公式渲染失败（KaTeX）：%s，位置：%s" . $.Position -}}
     {{- else -}}
       {{- .Value -}}
     {{- end -}}
-    {{- $.Page.Store.Set "hasMath" true -}}
   {{- end -}}
 {{- end -}}
+{{- .Page.Store.Set "hasMath" true -}}
