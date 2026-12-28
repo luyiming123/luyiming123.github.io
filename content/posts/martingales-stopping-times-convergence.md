@@ -2,6 +2,7 @@
 title: "[随笔260913] Martingales, Stopping Times, and Convergence Theorems（鞅，停时与收敛定理）"
 date: 2026-10-01
 draft: false
+showOnHomepage: true
 summary: "鞅、停时与收敛定理的读书笔记：从条件期望与鞅的定义出发，整理停时定理与收敛定理的证明思路。"
 tags: ["随笔","数学"]
 categories: ["随笔","数学"]

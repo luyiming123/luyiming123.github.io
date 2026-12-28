@@ -126,6 +126,7 @@ $$ \mathrm{P} \neq \mathrm{NP} $$
 | 字段 | 作用 |
 | --- | --- |
 | `draft: true` | 草稿，本地 `-D` 可见，线上不发布 |
+| `showOnHomepage: true` | 同步到 [个人主页](https://luyiming123.github.io/homepage/#notes) 的 Expository Notes & Writing。新文章默认关闭，草稿和加密文章不会同步 |
 | `ShowToc: false` | 关闭该文章的目录 |
 | `cover.image: "/images/x.jpg"` | 添加封面图（图片放 `static/images/`） |
 | `hidemeta: true` | 隐藏日期/作者等信息 |
@@ -170,6 +171,8 @@ $$ A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}, \qquad
 换主题版本时记得对比主题的 `_partials/toc.html`，差异只有两行（已加注释标注）。
 
 ## 四、发布上线（本地一键推流 / GitHub 网页端）
+
+在 Paper Studio 里勾选 **Show on homepage**，然后点击 **Publish**。如果以后只想在博客保留文章，取消勾选后再发布一次即可。直接编辑 Markdown 时也可以把文首的 `showOnHomepage` 设为 `true` 或 `false`。博客部署完成后刷新个人主页即可看到变化，主页仅同步文章信息和博客链接。
 
 支持两种写作发布方式，可以随时混用：
 

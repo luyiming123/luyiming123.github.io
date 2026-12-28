@@ -136,6 +136,7 @@ def main() -> int:
         f'title: "[Paper Notes] {yaml_escape(meta["title"])}"\n'
         f"date: {today}\n"
         "draft: true\n"
+        "showOnHomepage: false\n"
         f'summary: "{yaml_escape(short_summary)}"\n'
         'tags: ["Paper Notes"]\n'
         'categories: ["Paper Notes"]\n'

@@ -22,6 +22,7 @@ const metaFields = {
   summary: document.getElementById('meta-summary'),
   tags: document.getElementById('meta-tags'),
   draft: document.getElementById('meta-draft'),
+  showOnHomepage: document.getElementById('meta-homepage'),
   paperTitle: document.getElementById('meta-paper-title'),
   paperAuthors: document.getElementById('meta-paper-authors'),
   paperVenue: document.getElementById('meta-paper-venue'),
@@ -109,6 +110,7 @@ lockButton.onclick = async () => {
   const next = await requestPassword(false);
   if (next === null || (!next && !confirm('Remove the password? The post and summary will be public once published.'))) return;
   postPassword = next;
+  updateHomepageChoice();
   lockButton.textContent = next ? 'Change Password' : 'Set Password';
   setDirty(true);
   await saveCurrentPost();
@@ -179,13 +181,21 @@ async function refreshPostsList(selectFilename = '') {
 
   const target =
     selectFilename ||
-    (posts.find((p) => p.filename === 'attention-is-all-you-need.md') || posts[0])
-      ?.filename;
+    (posts.find((p) => !p.locked) || posts[0])?.filename;
 
   if (target) {
     postSelect.value = target;
     await openPost(target);
   }
+}
+
+function updateHomepageChoice() {
+  const field = metaFields.showOnHomepage;
+  field.disabled = !currentFile || Boolean(postPassword);
+  if (field.disabled) field.checked = false;
+  field.parentElement.title = postPassword
+    ? 'Password-protected posts stay off the homepage.'
+    : 'Include this post in Expository Notes & Writing once it is public.';
 }
 
 function populateMetaForm(meta) {
@@ -195,6 +205,8 @@ function populateMetaForm(meta) {
   metaFields.summary.value = meta.summary || '';
   metaFields.tags.value = Array.isArray(meta.tags) ? meta.tags.join(', ') : '';
   metaFields.draft.checked = Boolean(meta.draft);
+  metaFields.showOnHomepage.checked = meta.showOnHomepage === true;
+  updateHomepageChoice();
 
   metaFields.paperTitle.value = paper.title || '';
   metaFields.paperAuthors.value = paper.authors || '';
@@ -209,8 +221,11 @@ function populateMetaForm(meta) {
 function collectMetaFromForm() {
   const meta = { ...currentMeta };
   meta.title = metaFields.title.value.trim() || currentFile.replace(/\.md$/i, '');
-  if (metaFields.date.value) meta.date = metaFields.date.value;
+  if (metaFields.date.value && metaFields.date.value !== String(meta.date || '').slice(0, 10)) {
+    meta.date = metaFields.date.value;
+  }
   meta.draft = metaFields.draft.checked;
+  meta.showOnHomepage = metaFields.showOnHomepage.checked;
   meta.summary = metaFields.summary.value.trim();
   const tags = metaFields.tags.value
     .split(',')
@@ -348,12 +363,14 @@ mdEditor.addEventListener('input', () => {
   setDirty(true);
 });
 
-mdEditor.addEventListener('keydown', (e) => {
+document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    saveCurrentPost();
-    return;
+    if (!lockDialog.open && modal.hidden) saveCurrentPost();
   }
+});
+
+mdEditor.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
     e.preventDefault();
     insertAtCursor('  ');

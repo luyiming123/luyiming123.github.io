@@ -24,7 +24,14 @@ pluralizeListTitles = false
   filename = "sitemap.xml"
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]   # JSON 供 PaperMod 站内搜索使用
+  home = ["HTML", "RSS", "JSON", "HomepagePosts"]
+
+# 主页单独读取公开且主动勾选的文章，站内搜索仍使用完整的 index.json。
+[outputFormats.HomepagePosts]
+  mediaType = "application/json"
+  baseName = "homepage-posts"
+  isPlainText = true
+  notAlternative = true
 
 # ---------------- 导航菜单 ----------------
 # 想改菜单名字/顺序，改这里；weight 越小越靠左

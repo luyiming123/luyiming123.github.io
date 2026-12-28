@@ -67,8 +67,8 @@ def parse_yaml_scalar(val: str) -> Any:
         inner = s[1:-1].strip()
         if not inner:
             return []
-        parts = [unquote_yaml(p.strip()) for p in inner.split(",")]
-        return [p for p in parts if p != ""]
+        # Preserve explicit empty strings, e.g. the anonymous author in a preprint.
+        return [unquote_yaml(p.strip()) for p in inner.split(",") if p.strip()]
     return unquote_yaml(s)
 
 
@@ -126,7 +126,7 @@ def format_yaml_value(val: Any) -> str:
 
 
 def serialize_front_matter(meta: dict[str, Any], body: str) -> str:
-    ordered_top = ["title", "date", "draft", "summary", "tags", "categories", "ShowToc"]
+    ordered_top = ["title", "date", "draft", "showOnHomepage", "summary", "tags", "categories", "ShowToc"]
     lines = ["---"]
 
     for key in ordered_top:
@@ -323,6 +323,7 @@ class StudioHandler(http.server.BaseHTTPRequestHandler):
                     "title": f"[Paper Notes] {title}" if is_paper else title,
                     "date": datetime.date.today().isoformat(),
                     "draft": False,
+                    "showOnHomepage": False,
                     "summary": "",
                     "tags": ["Paper Notes"] if is_paper else ["Notes"],
                     "categories": ["Paper Notes"] if is_paper else ["Notes"],

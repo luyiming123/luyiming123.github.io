@@ -28,6 +28,7 @@ $template = @'
 title: "__TITLE__"
 date: __DATE__
 draft: true
+showOnHomepage: false
 summary: ""
 tags: [__TAGS__]
 categories: ["__CATEGORIES__"]

@@ -37,10 +37,16 @@ textarea {
   font-family: inherit;
 }
 
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
 /* Top Bar */
 .topbar {
-  height: 48px;
-  padding: 0 14px;
+  min-height: 48px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -56,6 +62,32 @@ textarea {
   min-width: 0;
 }
 
+.topbar-group:last-child {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.homepage-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.88rem;
+  color: var(--link);
+  cursor: pointer;
+  white-space: nowrap;
+  margin: 0 3px;
+}
+
+.homepage-choice input {
+  accent-color: var(--heading);
+  margin: 0;
+}
+
+.homepage-choice:has(:disabled) {
+  color: var(--muted);
+  cursor: default;
+}
+
 .brand {
   font-weight: 700;
   color: var(--heading);
@@ -65,6 +97,7 @@ textarea {
 }
 
 #post-select {
+  min-width: 0;
   max-width: 280px;
   padding: 4px 8px;
   border: 1px solid var(--border);
@@ -149,7 +182,7 @@ button:disabled {
 .studio-workspace {
   display: grid;
   grid-template-columns: var(--studio-left, 50%) 6px minmax(0, 1fr);
-  height: calc(100vh - 48px);
+  min-height: 0;
   width: 100%;
 }
 

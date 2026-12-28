@@ -1,0 +1,16 @@
+{{- $posts := slice -}}
+{{- range where site.RegularPages.ByDate.Reverse "Section" "posts" -}}
+  {{- if and (eq .Params.showonhomepage true) (not .Draft) (not .Params.sealed) -}}
+    {{- $summary := .Params.summary -}}
+    {{- if not $summary -}}{{- $summary = .Summary | plainify | htmlUnescape -}}{{- end -}}
+    {{- $posts = $posts | append (dict
+      "title" .Title
+      "permalink" .Permalink
+      "date" (.Date.Format "Jan 2006")
+      "summary" ($summary | truncate 240)
+      "categories" (.Params.categories | default slice)
+      "tags" (.Params.tags | default slice)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- dict "version" 1 "posts" $posts | jsonify -}}

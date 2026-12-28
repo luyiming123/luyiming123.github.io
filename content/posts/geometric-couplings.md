@@ -3,6 +3,7 @@ title: "Optimal Couplings for Positive Random Features"
 date: 2026-12-28T00:23:00+08:00
 lastmod: 2026-12-28T23:49:11+08:00
 draft: false
+showOnHomepage: true
 author: [""]
 summary: "How should Gaussian random features depend on each other? We derive sharp error bounds for softmax kernels and show how row normalization can reverse the effect of a shared radius."
 tags: ["Random Features", "Softmax Kernel", "Variance Reduction", "Attention"]
