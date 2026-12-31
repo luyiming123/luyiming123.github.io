@@ -1,0 +1,198 @@
+/* Included by the rain-poem layout only. */
+:root {
+  color-scheme: dark;
+  --theme: #0e0e0f;
+  --primary: #eee9df;
+  --content: #d1cdc6;
+  --secondary: #aaa69f;
+  --border: #333234;
+  --entry: #18181a;
+  --tertiary: #282629;
+  --acad-link: #b9b5ae;
+  --acad-link-hover: #faf6ed;
+  --acad-heading: #e9e3d8;
+  --ember: #e06551;
+  --nav-width: 1170px;
+  --main-width: var(--nav-width);
+  --gap: clamp(24px, 5vw, 76px);
+  --song: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+}
+html { background: var(--theme); }
+body { word-break: normal; }
+.header-nav { column-gap: 24px; }
+.header .logo a { font-weight: 400; letter-spacing: .025em; }
+.header #menu { column-gap: clamp(16px, 2.3vw, 36px); }
+.header #menu a { font-size: 14px; }
+.main { padding-block: 0; }
+.rain-poem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 47%;
+  grid-template-rows: auto 1fr;
+  column-gap: 6%;
+  font-family: var(--song);
+}
+.rain-head { padding-top: clamp(3.6rem, 6.5vw, 6.4rem); }
+#rain-title {
+  font-size: clamp(2.8rem, 4.65vw, 4.15rem);
+  font-weight: 600;
+  letter-spacing: .085em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.rain-series {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  color: #e28774;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: .22em;
+}
+.rain-series::after {
+  content: "";
+  height: 1px;
+  width: 82px;
+  background: linear-gradient(90deg, #a75849, transparent);
+}
+.rain-stop {
+  color: var(--ember);
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.rain-byline {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 20px;
+  color: var(--secondary);
+  font: italic 16px Georgia, serif;
+  letter-spacing: .04em;
+}
+.rain-byline time { order: 2; font: normal 13px Georgia, serif; letter-spacing: .14em; }
+.rain-byline::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: #67615d;
+  order: 1;
+}
+.rain-art {
+  position: sticky;
+  align-self: start;
+  top: 2vh;
+  grid-area: 1 / 2 / 3 / 3;
+  margin: 2.5rem 0 0;
+}
+.rain-art a { display: block; cursor: zoom-in; }
+.rain-art img {
+  width: 100%;
+  height: auto;
+  max-height: 94vh;
+  object-fit: contain;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 94%, transparent),
+              linear-gradient(transparent, black 5%, black 91%, transparent);
+  mask-composite: intersect;
+}
+.rain-text {
+  grid-column: 1;
+  padding-top: clamp(2.8rem, 4.5vw, 4.4rem);
+  color: var(--content);
+  font-size: clamp(17px, 1.34vw, 19px);
+  letter-spacing: .032em;
+  line-height: 2.06;
+  line-break: strict;
+  text-align: justify;
+}
+.rain-text p { margin: 0 0 1.13em; text-wrap: pretty; }
+.rain-text p:first-child {
+  margin-bottom: 1.45em;
+  font-size: 1.18em;
+  color: var(--primary);
+  letter-spacing: .105em;
+}
+.rain-text h2 {
+  margin: 2.5em 0 .75em;
+  font-size: 1.25em;
+  line-height: 1.7;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-align: left;
+}
+.rain-text h2 span {
+  color: #e28774;
+  font-size: .78em;
+  letter-spacing: .14em;
+  font-weight: 500;
+}
+/* Three ripples between the walk and the three steps. */
+.rain-text h2:first-of-type::before {
+  content: "";
+  display: block;
+  width: 104px;
+  height: 32px;
+  margin: 0 auto 2.25em;
+  background: radial-gradient(circle at 50% 44%, var(--ember) 2px, transparent 2.8px),
+    radial-gradient(ellipse 50% 46% at 50% 55%, transparent 25%, #ab9990 27%, transparent 30% 53%, #776963 55%, transparent 58% 88%, #544846 90%, transparent 93%);
+}
+.rain-text .rain-ending {
+  margin: 2.6em 0 1.8em;
+  color: var(--primary);
+  font-size: 1.2em;
+  letter-spacing: .1em;
+  line-height: 2.2;
+  text-align: left;
+}
+.rain-text .rain-note {
+  margin: 0;
+  color: var(--secondary);
+  font-size: .82em;
+  letter-spacing: .07em;
+  text-align: right;
+}
+.rain-note time { margin-inline-start: .4em; font: italic 1.05em Georgia, serif; }
+.rain-utility { display: flex; align-items: center; justify-content: space-between; }
+.rain-utility a { color: var(--secondary); font: 15px var(--song); }
+.rain-utility a:hover { color: var(--primary); }
+.rain-nav { margin-top: 4rem; padding-top: 1.6rem; border-top: 1px solid var(--border); }
+.footer { padding-block: 1.3rem; }
+.rain-nav .paginav { margin: 1.5rem 0 0; background: transparent; border: 0; }
+.rain-nav .paginav a { padding: 0; color: var(--content); }
+.rain-nav .paginav a:hover { background: none; color: var(--primary); }
+.rain-poem ::selection { background: #763f38; color: #fff; }
+
+@media (max-width: 850px) {
+  :root { --main-width: 590px; --nav-width: 590px; --gap: clamp(21px, 6vw, 48px); }
+  .header-nav { justify-content: center; line-height: 42px; padding-top: .3rem; }
+  .header #menu { width: 100%; justify-content: space-between; gap: .3rem; flex-wrap: wrap; }
+  .header #menu a { font-size: clamp(12px, 3.37vw, 14px); }
+  .top-link { display: none; }
+  .rain-nav .paginav a:only-child { width: 100%; }
+  .rain-poem { display: block; }
+  .rain-head { padding-top: 2.7rem; text-align: center; }
+  #rain-title { font-size: clamp(1.9rem, 9.75vw, 3.3rem); }
+  .rain-series { justify-content: center; font-size: 14px; margin-bottom: .9rem; }
+  .rain-series::after { width: 42px; }
+  .rain-series::before {
+    content: "";
+    width: 42px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #a75849);
+  }
+  .rain-byline { justify-content: center; margin-top: .9rem; font-size: 14px; }
+  .rain-art { position: static; max-width: 410px; margin: 1.8rem auto 0; }
+  .rain-art img { max-height: none; }
+  .rain-text { padding-top: 1.7rem; font-size: 17px; line-height: 1.98; }
+  .rain-text p:first-child { text-align: center; }
+  .rain-text h2 { font-size: clamp(18px, 5vw, 22px); }
+  .rain-text .rain-ending { font-size: 1.1em; letter-spacing: .045em; }
+}
+@media print {
+  :root { color-scheme: light; --primary: #000; --theme: white; --content: #222; --secondary: #444; }
+  .rain-poem { display: block; }
+  .rain-art { position: static; float: right; width: 38%; margin: 2em 0 1em 1.5em; }
+  .rain-text { font-size: 11pt; line-height: 1.7; }
+  .rain-text h2 { break-after: avoid; }
+  .rain-nav, .header, .footer, .top-link { display: none; }
+}
