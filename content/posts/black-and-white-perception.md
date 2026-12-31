@@ -7,6 +7,7 @@ summary: "好大的一块白布！我在它底下游了好久，几次想探出�
 tags: ["随笔"]
 categories: ["随笔"]
 ShowToc: false
+images: ["/images/posts/black-and-white-perception/sea-of-halftones.png"]
 ---
 
 好大的一块白布！我在它底下游了好久，几次想探出头来换口气，嘴里都塞满了湿漉漉的布。好不容易从一角钻了出来，抹了把脸，几千几万个人坐在海面上看着我。离我最近的一个人朝我摆了摆手，示意我蹲下些，挡着他看电影了。
@@ -32,3 +33,5 @@ ShowToc: false
 追啊，怎么不追，我跟你讲有一次我骑车经过那里……
 
 海水咕噜咕噜地往我嘴里灌，我有些舍不得把嘴闭上。
+
+![海上的白色银幕卷成斜坡，少年松开车把向下骑去。黑白网点间透出青蓝与朱红，水中的观众一齐向左转头。](/images/posts/black-and-white-perception/sea-of-halftones.png)
